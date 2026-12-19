@@ -394,8 +394,8 @@ button { font: inherit; color: inherit; }
 @media (orientation: portrait) {
   .has-desk .captions { --cap-lift: 0px; bottom: calc(52vh + 10px + var(--safe-b)); right: calc(var(--pad) + var(--safe-r)); max-width: none; }
 }
-/* Narrow portrait HUD: the crew count stays, the mission name (already in the brief and chart) gives way. */
-@media (max-width: 520px) and (orientation: portrait) {
+/* Narrow HUD: the crew count stays, the mission name (already in the brief and chart) gives way. */
+@media (max-width: 520px) and (orientation: portrait), (max-width: 760px) and (orientation: landscape) {
   .hud__left .hud__name, .hud__left .pill__sep { display: none; }
   .hud__left { padding: 6px 12px; }
 }

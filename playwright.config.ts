@@ -18,7 +18,20 @@ function localChromium(): string | undefined {
   return undefined;
 }
 
+/** Newest installed build of a browser, for when this Playwright's own build has not been downloaded. */
+function localBuild(prefix: string, rel: string): string | undefined {
+  const cache = join(homedir(), 'Library', 'Caches', 'ms-playwright');
+  if (!existsSync(cache)) return undefined;
+  for (const d of readdirSync(cache).filter((x) => x.startsWith(prefix)).sort().reverse()) {
+    const exe = join(cache, d, rel);
+    if (existsSync(exe)) return exe;
+  }
+  return undefined;
+}
+
 const chromiumExe = process.env.PW_CHROMIUM ?? localChromium();
+const firefoxExe = process.env.PW_FIREFOX ?? localBuild('firefox-', 'firefox/Nightly.app/Contents/MacOS/firefox');
+const webkitExe = process.env.PW_WEBKIT ?? localBuild('webkit-', 'pw_run.sh');
 // macOS: render on the real GPU through ANGLE Metal. Elsewhere: software WebGL, slower but available everywhere.
 const gl = process.platform === 'darwin' && !process.env.PW_SOFTWARE_GL
   ? ['--use-angle=metal', '--ignore-gpu-blocklist', '--enable-gpu']
@@ -45,7 +58,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1366, height: 768 }, launchOptions: { executablePath: chromiumExe, args: gl } } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1366, height: 768 } }, grep: /@cross/ },
-    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 } }, grep: /@cross/ },
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1366, height: 768 }, launchOptions: { executablePath: firefoxExe } }, grep: /@cross/ },
+    { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1366, height: 768 }, launchOptions: { executablePath: webkitExe } }, grep: /@cross/ },
   ],
 });

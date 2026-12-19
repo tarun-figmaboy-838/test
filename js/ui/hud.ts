@@ -33,7 +33,7 @@ export class Hud {
   private shownEq = '';
 
   constructor(parent: HTMLElement, private actions: HudActions) {
-    this.timerPill = h('div', { class: 'hud__center pill timer', role: 'timer' }, h('span', { class: 'timer' }, icon('clock'), this.timerName), this.timerTime);
+    this.timerPill = h('div', { class: 'hud__center pill timer', role: 'timer', 'data-testid': 'hud-timer' }, h('span', { class: 'timer' }, icon('clock'), this.timerName), this.timerTime);
     const pauseBtn = h('button', { class: 'btn btn--round', type: 'button', 'aria-label': T('btnPause'), 'data-testid': 'hud-pause' }, icon('pause'));
     onAction(this.scope, pauseBtn, () => this.actions.pause());
     const miniBtn = h('button', { class: 'minimap', type: 'button', 'aria-label': T('hudOpenChart'), 'data-testid': 'minimap' });
@@ -43,7 +43,7 @@ export class Hud {
     this.fire = h('button', { class: 'btn btn--primary fire', type: 'button', 'data-testid': 'fire' }, T('btnFire'));
     onAction(this.scope, this.fire, () => this.actions.dispatch({ type: 'FIRE' }), 400);
     this.el = h('div', { class: 'hud', hidden: true },
-      h('div', { class: 'hud__left pill' }, this.name, h('i', { class: 'pill__sep' }), this.safe),
+      h('div', { class: 'hud__left pill', 'data-testid': 'hud-crew' }, this.name, h('i', { class: 'pill__sep' }), this.safe),
       this.timerPill,
       h('div', { class: 'hud__right' }, h('div', { class: 'pill hud__rope' }, h('span', { class: 'pill__muted', text: T('hudRopeLeft') }), this.rope), pauseBtn),
       this.target,

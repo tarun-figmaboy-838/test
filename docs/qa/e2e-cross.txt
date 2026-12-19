@@ -1,0 +1,10 @@
+✓  1 [firefox] › tests/e2e/game.spec.ts:79:3 › missions through the UI › 54, 64 and 76 win all three missions and reach the recap @cross (1.6m)
+✓  2 [firefox] › tests/e2e/game.spec.ts:137:3 › tide › the tide runs while aiming, stops in the pause menu and resumes from its buttons @cross (10.9s)
+✓  3 [firefox] › tests/e2e/game.spec.ts:156:3 › tide › timing out before the first pickup opens the tide retry; untimed practice still plays @cross (7.9s)
+✓  4 [firefox] › tests/e2e/game.spec.ts:181:3 › robustness › no WebGL offers the map view, which plays @cross (5.1s)
+✓  5 [webkit] › tests/e2e/game.spec.ts:79:3 › missions through the UI › 54, 64 and 76 win all three missions and reach the recap @cross (1.6m)
+✓  6 [webkit] › tests/e2e/game.spec.ts:137:3 › tide › the tide runs while aiming, stops in the pause menu and resumes from its buttons @cross (10.9s)
+✓  7 [webkit] › tests/e2e/game.spec.ts:156:3 › tide › timing out before the first pickup opens the tide retry; untimed practice still plays @cross (7.9s)
+✓  8 [webkit] › tests/e2e/game.spec.ts:181:3 › robustness › no WebGL offers the map view, which plays @cross (5.0s)
+8 passed (4.1m)
+Firefox 162.0.1 (Playwright build 1589) and WebKit (Playwright build 2388), headless, 2026-12-19

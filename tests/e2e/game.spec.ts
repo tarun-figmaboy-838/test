@@ -263,8 +263,8 @@ for (const [w, h] of VIEWPORTS) {
     expect(overlaps(desk), 'desk overlaps').toEqual([]);
     await play(page, ['54'], (s) => s.phase === 'target' && !s.holds.includes('settle'));
     await page.waitForTimeout(1200);
-    const hud = await boxes(['minimap', 'fire', 'speed', 'equation', 'captions', 'target', 'rope-left', 'hud-pause']);
-    inside(hud, ['fire', 'speed', 'hud-pause', 'rope-left']);
+    const hud = await boxes(['hud-crew', 'hud-timer', 'minimap', 'fire', 'speed', 'equation', 'captions', 'target', 'rope-left', 'hud-pause']);
+    inside(hud, ['hud-crew', 'hud-timer', 'fire', 'speed', 'hud-pause', 'rope-left']);
     expect(overlaps(hud), 'HUD overlaps').toEqual([]);
     mkdirSync('docs/qa/captures', { recursive: true });
     await page.screenshot({ path: `docs/qa/captures/layout-${w}x${h}.png` });
