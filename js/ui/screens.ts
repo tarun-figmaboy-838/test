@@ -87,9 +87,13 @@ export class Dialogs {
     if (rf && document.contains(rf)) rf.focus({ preventScroll: true });
   }
 
+  /** Release the previous dialog's listeners. Call before building a new card, never after (its buttons register on the scope). */
+  private begin(): void {
+    this.scope.dispose();
+  }
+
   private mount(kind: 'pause' | 'settings' | 'confirm', card: HTMLElement): void {
     if (!this.open) this.returnFocus = document.activeElement as HTMLElement | null;
-    this.scope.dispose();
     clear(this.el);
     this.open = kind;
     this.el.hidden = false;
@@ -142,6 +146,7 @@ export class Dialogs {
   }
 
   showPause(settings: Settings, a: { resume(): void; restart(): void; home(): void; change(p: Partial<Settings>): void; canRestart: boolean }): void {
+    this.begin();
     const card = h('div', { class: 'card dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pause-h', 'data-testid': 'pause' },
       h('h2', { class: 'h1', id: 'pause-h', text: T('pausedTitle') }),
       h('div', { class: 'actions' }, this.button('btnResume', 'btn--primary btn--big', 'resume', a.resume, true)),
@@ -153,6 +158,7 @@ export class Dialogs {
   }
 
   showSettings(settings: Settings, a: { close(): void; change(p: Partial<Settings>): void }): void {
+    this.begin();
     const card = h('div', { class: 'card dialog', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'set-h', 'data-testid': 'settings-dialog' },
       h('h2', { class: 'h1', id: 'set-h', text: T('settingsTitle') }),
       ...this.settingRows(settings, a.change),
@@ -161,6 +167,7 @@ export class Dialogs {
   }
 
   confirm(titleKey: string, bodyKey: string, okKey: string, ok: () => void, cancel: () => void): void {
+    this.begin();
     const card = h('div', { class: 'card dialog', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': 'cf-h', 'aria-describedby': 'cf-b', 'data-testid': 'confirm' },
       h('h2', { class: 'h2', id: 'cf-h', text: T(titleKey) }), h('p', { class: 'body', id: 'cf-b', text: T(bodyKey) }),
       h('div', { class: 'actions' }, this.button(okKey, 'btn--primary', 'confirm-ok', ok), this.button('btnCancel', 'btn--ghost', 'confirm-cancel', cancel, true)));

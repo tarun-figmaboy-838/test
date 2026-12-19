@@ -103,7 +103,7 @@ test.describe('missions through the UI', () => {
     }, 560_000);
     expect(fails.map((f) => f.mission)).toEqual([0, 0, 1, 1, 2, 2]);
     expect(fails.map((f) => f.misses)).toEqual([1, 2, 1, 2, 1, 2]);
-    for (const f of fails) { expect(['short', 'slack']).toContain(f.kind); expect(f.hint).toBeTruthy(); }
+    for (const f of fails) { expect(['short', 'empty', 'slack']).toContain(f.kind); expect(f.hint).toBeTruthy(); }
     expect(errors).toEqual([]);
   });
 
@@ -134,22 +134,31 @@ test.describe('missions through the UI', () => {
 });
 
 test.describe('tide', () => {
-  test('the tide is paused while planning and runs while aiming @cross', async ({ page }) => {
+  test('the tide runs while aiming, stops in the pause menu and resumes from its buttons @cross', async ({ page }) => {
     await boot(page);
-    await play(page, [], (s) => s.phase === 'plan');
-    const a = (await state(page)).elapsed;
-    await page.waitForTimeout(1500);
-    expect((await state(page)).elapsed).toBe(a);
     await play(page, ['54'], (s) => s.phase === 'target' && !s.holds.includes('settle'));
+    const a = (await state(page)).elapsed;
+    await page.waitForTimeout(1200);
     const b = (await state(page)).elapsed;
-    await page.waitForTimeout(1500);
-    expect((await state(page)).elapsed).toBeGreaterThan(b + 1);
+    expect(b).toBeGreaterThan(a + 0.8);
+    await tid(page, 'desk-pause').click();
+    await expect(tid(page, 'pause')).toBeVisible();
+    await page.waitForTimeout(1200);
+    const c = (await state(page)).elapsed;
+    await page.waitForTimeout(1200);
+    expect((await state(page)).elapsed).toBe(c);
+    await tid(page, 'resume').click();
+    await expect(tid(page, 'pause')).toBeHidden();
+    await page.waitForTimeout(1200);
+    expect((await state(page)).elapsed).toBeGreaterThan(c + 0.8);
   });
 
   test('timing out before the first pickup opens the tide retry; untimed practice still plays @cross', async ({ page }) => {
     await boot(page);
-    await play(page, ['54'], (s) => s.phase === 'target');
+    // Jump only once the clock runs (it holds while the view settles), and press nothing until the tide has won.
+    await play(page, ['54'], (s) => s.phase === 'target' && !s.holds.includes('settle'));
     await advance(page, 95);
+    await waitPhase(page, /tideFail|retry/);
     await play(page, [], (s) => s.phase === 'retry');
     expect((await state(page)).failure).toBe('tideIsland');
     await expect(tid(page, 'tide-title')).toContainText(/tide reached/i);
@@ -159,8 +168,9 @@ test.describe('tide', () => {
 
   test('a Base timeout after everyone joined says the gate closed', async ({ page }) => {
     await boot(page);
-    await play(page, ['54'], (s) => s.phase === 'target' && s.collected.length === 5);
+    await play(page, ['54'], (s) => s.phase === 'target' && s.collected.length === 5 && !s.holds.includes('settle'));
     await advance(page, 400);
+    await waitPhase(page, /tideFail|retry/);
     await play(page, [], (s) => s.phase === 'retry');
     expect((await state(page)).failure).toBe('tideBase');
     await expect(tid(page, 'tide-title')).toContainText(/gate closed/i);

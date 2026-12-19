@@ -1,0 +1,8 @@
+# Installed by `npm install`; never needed to play (the built game in dist/ is self-contained).
+node_modules/
+
+# Test run output (the evidence worth keeping is copied to docs/qa/).
+test-results/
+playwright-report/
+
+.DS_Store

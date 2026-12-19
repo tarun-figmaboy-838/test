@@ -1,19 +1,19 @@
 {
   "root": "dist",
-  "generated": "2026-12-19T12:39:39.288Z",
+  "generated": "2026-12-19T12:58:25.244Z",
   "total": {
-    "bytes": 6593096,
-    "transfer": 5052860
+    "bytes": 6593478,
+    "transfer": 5053045
   },
   "web": {
-    "bytes": 3448210,
-    "transfer": 2703525
+    "bytes": 3448592,
+    "transfer": 2703710
   },
   "byExt": {
     ".js": {
       "files": 5,
-      "bytes": 4136430,
-      "transfer": 2627170
+      "bytes": 4136812,
+      "transfer": 2627355
     },
     ".png": {
       "files": 16,
@@ -71,8 +71,8 @@
     {
       "file": "js/game.js",
       "ext": ".js",
-      "bytes": 972581,
-      "transfer": 270778
+      "bytes": 972963,
+      "transfer": 270963
     },
     {
       "file": "assets/images/sprites/op.png",
