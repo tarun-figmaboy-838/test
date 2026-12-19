@@ -1,0 +1,21 @@
+{
+  "note": "Stable crew identities. The same id is used in the skydive, the chart, the slider, the finale and the recap. build: a = tall and lean, b = medium, c = short and broad.",
+  "operator": { "id": "op", "build": "b", "skin": "#8d5a3b", "hair": "#1d1410", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#ff7a1a", "pattern": "stripe", "accent": "#ffd23f", "pack": "#23292e" },
+  "divers": {
+    "Avi": { "build": "a", "skin": "#c68b62", "hair": "#2a1c14", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#2b8cff", "pattern": "band", "accent": "#2b8cff", "pack": "#1d3b52" },
+    "Bea": { "build": "b", "skin": "#f0c7a5", "hair": "#a5562b", "hairStyle": "bun", "helmet": "#f3ead8", "marking": "#2ec4a6", "pattern": "dots", "accent": "#2ec4a6", "pack": "#2d3a2a" },
+    "Jay": { "build": "c", "skin": "#6b4128", "hair": "#0f0b09", "hairStyle": "crop", "helmet": "#f3ead8", "marking": "#e94f64", "pattern": "chevron", "accent": "#e94f64", "pack": "#3a2a2f" },
+    "Uma": { "build": "a", "skin": "#a8714d", "hair": "#14100d", "hairStyle": "tied", "helmet": "#f3ead8", "marking": "#9b6bff", "pattern": "band", "accent": "#9b6bff", "pack": "#2b2840" },
+    "Kai": { "build": "b", "skin": "#e1ad84", "hair": "#3b2a1c", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#00a3c4", "pattern": "stripe", "accent": "#00a3c4", "pack": "#203640" },
+    "Nia": { "build": "b", "skin": "#4f2f1f", "hair": "#0d0a08", "hairStyle": "bun", "helmet": "#f3ead8", "marking": "#ffd23f", "pattern": "dots", "accent": "#ffd23f", "pack": "#3a3420" },
+    "Leo": { "build": "c", "skin": "#e8b896", "hair": "#c99a52", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#3fb950", "pattern": "band", "accent": "#3fb950", "pack": "#233a26" },
+    "Zia": { "build": "a", "skin": "#b47a55", "hair": "#20140e", "hairStyle": "tied", "helmet": "#f3ead8", "marking": "#ff5fa2", "pattern": "chevron", "accent": "#ff5fa2", "pack": "#3d2433" },
+    "Ash": { "build": "b", "skin": "#7c4a2e", "hair": "#120d0a", "hairStyle": "crop", "helmet": "#f3ead8", "marking": "#5b8def", "pattern": "dots", "accent": "#5b8def", "pack": "#222c45" },
+    "Mia": { "build": "c", "skin": "#f2cfb3", "hair": "#5a3418", "hairStyle": "bun", "helmet": "#f3ead8", "marking": "#00b39b", "pattern": "stripe", "accent": "#00b39b", "pack": "#1c3a36" },
+    "Rio": { "build": "a", "skin": "#9a6240", "hair": "#18110c", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#f2994a", "pattern": "dots", "accent": "#f2994a", "pack": "#3a2c20" },
+    "Ira": { "build": "b", "skin": "#d9a07a", "hair": "#2b1a10", "hairStyle": "tied", "helmet": "#f3ead8", "marking": "#7e57c2", "pattern": "stripe", "accent": "#7e57c2", "pack": "#2a2238" },
+    "Max": { "build": "c", "skin": "#5c3a26", "hair": "#0e0a08", "hairStyle": "crop", "helmet": "#f3ead8", "marking": "#26a69a", "pattern": "band", "accent": "#26a69a", "pack": "#1e3532" },
+    "Ana": { "build": "a", "skin": "#eec0a0", "hair": "#7a4a22", "hairStyle": "bun", "helmet": "#f3ead8", "marking": "#ef5350", "pattern": "chevron", "accent": "#ef5350", "pack": "#3a2222" },
+    "Tej": { "build": "b", "skin": "#8a5636", "hair": "#16100c", "hairStyle": "short", "helmet": "#f3ead8", "marking": "#42a5f5", "pattern": "dots", "accent": "#42a5f5", "pack": "#1f3044" }
+  }
+}

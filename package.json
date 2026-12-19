@@ -1,0 +1,29 @@
+{
+  "name": "last-light-rescue",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Last Light Rescue: an offline 3D perimeter game played with a rope launcher and pulley slider.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "locales": "python3 tools/i18n/build_locales.py",
+    "build": "python3 tools/i18n/build_locales.py && npm run typecheck && vite build && node tools/check-offline.mjs dist && node tools/size-report.mjs dist",
+    "preview": "vite preview --port 4173 --strictPort",
+    "check:offline": "node tools/check-offline.mjs dist"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "gsap": "3.15.1",
+    "three": "0.187.0"
+  }
+}

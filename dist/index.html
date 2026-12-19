@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#09283A" />
+  <meta name="color-scheme" content="dark" />
+  <title data-i18n="gameTitle">Last Light Rescue</title>
+  <link rel="icon" href="./assets/images/icon.svg" type="image/svg+xml" />
+  <script src="locales/locales.js"></script>
+  <script src="locales/voice.js"></script>
+  <script src="js/i18n.js"></script>
+  <script defer src="./js/game.js"></script>
+  <link rel="stylesheet" href="./css/game.css">
+</head>
+<body>
+  <div id="app" class="app" data-phase="boot">
+    <!-- S01: a still blue horizon and the game name, shown before any script runs -->
+    <div class="horizon" aria-hidden="true"><i class="horizon__sun"></i><i class="horizon__sea"></i></div>
+    <canvas id="world" class="world" aria-hidden="true" tabindex="-1"></canvas>
+    <div id="chart-layer" class="chart-layer" hidden></div>
+    <div id="ui" class="ui"></div>
+
+    <section id="boot" class="boot" aria-labelledby="boot-title">
+      <h1 id="boot-title" class="wordmark">
+        <span data-i18n="gameTitleLine1">Last Light</span>
+        <span data-i18n="gameTitleLine2">Rescue</span>
+      </h1>
+      <div class="boot__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+           data-i18n-aria-label="loadingLabel" aria-label="Loading">
+        <i class="boot__bar"></i>
+      </div>
+      <p class="boot__status" id="boot-status" aria-live="polite"></p>
+    </section>
+
+    <div id="sr-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="sr-alert" class="sr-only" role="alert" aria-atomic="true"></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+{
+  "root": "dist",
+  "generated": "2026-12-19T12:39:39.288Z",
+  "total": {
+    "bytes": 6593096,
+    "transfer": 5052860
+  },
+  "web": {
+    "bytes": 3448210,
+    "transfer": 2703525
+  },
+  "byExt": {
+    ".js": {
+      "files": 5,
+      "bytes": 4136430,
+      "transfer": 2627170
+    },
+    ".png": {
+      "files": 16,
+      "bytes": 2358132,
+      "transfer": 2358132
+    },
+    ".css": {
+      "files": 1,
+      "bytes": 23230,
+      "transfer": 5806
+    },
+    ".woff2": {
+      "files": 3,
+      "bytes": 51116,
+      "transfer": 51116
+    },
+    ".json": {
+      "files": 1,
+      "bytes": 8848,
+      "transfer": 3133
+    },
+    ".txt": {
+      "files": 2,
+      "bytes": 10669,
+      "transfer": 4070
+    },
+    ".py": {
+      "files": 1,
+      "bytes": 1927,
+      "transfer": 1927
+    },
+    ".html": {
+      "files": 1,
+      "bytes": 1770,
+      "transfer": 730
+    },
+    ".command": {
+      "files": 1,
+      "bytes": 492,
+      "transfer": 492
+    },
+    ".svg": {
+      "files": 1,
+      "bytes": 482,
+      "transfer": 284
+    }
+  },
+  "files": [
+    {
+      "file": "js/data/crew-sprites.js",
+      "ext": ".js",
+      "bytes": 3144886,
+      "transfer": 2349335
+    },
+    {
+      "file": "js/game.js",
+      "ext": ".js",
+      "bytes": 972581,
+      "transfer": 270778
+    },
+    {
+      "file": "assets/images/sprites/op.png",
+      "ext": ".png",
+      "bytes": 159260,
+      "transfer": 159260
+    },
+    {
+      "file": "assets/images/sprites/Uma.png",
+      "ext": ".png",
+      "bytes": 150898,
+      "transfer": 150898
+    },
+    {
+      "file": "assets/images/sprites/Bea.png",
+      "ext": ".png",
+      "bytes": 150629,
+      "transfer": 150629
+    },
+    {
+      "file": "assets/images/sprites/Ana.png",
+      "ext": ".png",
+      "bytes": 150089,
+      "transfer": 150089
+    },
+    {
+      "file": "assets/images/sprites/Ira.png",
+      "ext": ".png",
+      "bytes": 149274,
+      "transfer": 149274
+    },
+    {
+      "file": "assets/images/sprites/Tej.png",
+      "ext": ".png",
+      "bytes": 149011,
+      "transfer": 149011
+    },
+    {
+      "file": "assets/images/sprites/Jay.png",
+      "ext": ".png",
+      "bytes": 148345,
+      "transfer": 148345
+    },
+    {
+      "file": "assets/images/sprites/Kai.png",
+      "ext": ".png",
+      "bytes": 147702,
+      "transfer": 147702
+    },
+    {
+      "file": "assets/images/sprites/Avi.png",
+      "ext": ".png",
+      "bytes": 146980,
+      "transfer": 146980
+    },
+    {
+      "file": "assets/images/sprites/Max.png",
+      "ext": ".png",
+      "bytes": 145700,
+      "transfer": 145700
+    },
+    {
+      "file": "assets/images/sprites/Rio.png",
+      "ext": ".png",
+      "bytes": 145291,
+      "transfer": 145291
+    },
+    {
+      "file": "assets/images/sprites/Ash.png",
+      "ext": ".png",
+      "bytes": 144736,
+      "transfer": 144736
+    },
+    {
+      "file": "assets/images/sprites/Leo.png",
+      "ext": ".png",
+      "bytes": 144338,
+      "transfer": 144338
+    },
+    {
+      "file": "assets/images/sprites/Mia.png",
+      "ext": ".png",
+      "bytes": 142921,
+      "transfer": 142921
+    },
+    {
+      "file": "assets/images/sprites/Zia.png",
+      "ext": ".png",
+      "bytes": 142776,
+      "transfer": 142776
+    },
+    {
+      "file": "assets/images/sprites/Nia.png",
+      "ext": ".png",
+      "bytes": 140182,
+      "transfer": 140182
+    },
+    {
+      "file": "css/game.css",
+      "ext": ".css",
+      "bytes": 23230,
+      "transfer": 5806
+    },
+    {
+      "file": "assets/fonts/barlow-condensed-latin-800-normal.woff2",
+      "ext": ".woff2",
+      "bytes": 22464,
+      "transfer": 22464
+    },
+    {
+      "file": "assets/fonts/dm-sans-latin-700-normal.woff2",
+      "ext": ".woff2",
+      "bytes": 14348,
+      "transfer": 14348
+    },
+    {
+      "file": "assets/fonts/dm-sans-latin-500-normal.woff2",
+      "ext": ".woff2",
+      "bytes": 14304,
+      "transfer": 14304
+    },
+    {
+      "file": "js/i18n.js",
+      "ext": ".js",
+      "bytes": 10241,
+      "transfer": 3718
+    },
+    {
+      "file": "locales/locales.json",
+      "ext": ".json",
+      "bytes": 8848,
+      "transfer": 3133
+    },
+    {
+      "file": "locales/locales.js",
+      "ext": ".js",
+      "bytes": 8577,
+      "transfer": 3190
+    },
+    {
+      "file": "assets/fonts/OFL-barlow-condensed.txt",
+      "ext": ".txt",
+      "bytes": 6167,
+      "transfer": 2065
+    },
+    {
+      "file": "assets/fonts/OFL-dm-sans.txt",
+      "ext": ".txt",
+      "bytes": 4502,
+      "transfer": 2005
+    },
+    {
+      "file": "tools/serve.py",
+      "ext": ".py",
+      "bytes": 1927,
+      "transfer": 1927
+    },
+    {
+      "file": "index.html",
+      "ext": ".html",
+      "bytes": 1770,
+      "transfer": 730
+    },
+    {
+      "file": "tools/start.command",
+      "ext": ".command",
+      "bytes": 492,
+      "transfer": 492
+    },
+    {
+      "file": "assets/images/icon.svg",
+      "ext": ".svg",
+      "bytes": 482,
+      "transfer": 284
+    },
+    {
+      "file": "locales/voice.js",
+      "ext": ".js",
+      "bytes": 145,
+      "transfer": 149
+    }
+  ]
+}
