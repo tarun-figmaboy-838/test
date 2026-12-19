@@ -107,7 +107,7 @@ test.describe('missions through the UI', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a too-short first shot stops at the gap and keeps everyone on the platform', async ({ page }) => {
+  test('a too-short first shot stops at the gap and keeps everyone on the ledge', async ({ page }) => {
     await boot(page);
     const s = await play(page, ['4'], (x) => x.phase === 'shotFail');
     expect(s.failure).toBe('short');

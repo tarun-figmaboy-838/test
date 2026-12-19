@@ -49,10 +49,22 @@ export function relationValue(route: Route, r: Relation): number {
   return r.minus.reduce((s, t) => s - termLength(route, t), termLength(route, r.from));
 }
 
-/** "16 − 6 − 3 = ?" or "? = 14". Never contains the hidden value. */
-export function relationText(route: Route, r: Relation): string {
-  if (r.minus.length === 0) return `? = ${termLength(route, r.from)}`;
+/** Names an edge by its one-based number (the UI passes a localised "Edge {n}"). */
+export type EdgeName = (n: number) => string;
+
+/**
+ * "16 − 6 − 3 = ?", or "? = Edge 1" when the hidden edge simply matches another one (writing that edge's length
+ * would give the answer away). Never contains the hidden value.
+ */
+export function relationText(route: Route, r: Relation, edgeName: EdgeName = (n) => `#${n}`): string {
+  if (r.minus.length === 0) return `? = ${edgeName(Number(r.from.slice(1)))}`;
   return `${[r.from, ...r.minus].map((t) => termLength(route, t)).join(' − ')} = ?`;
+}
+
+/** The solved working shown once the mission is won: "16 − 6 − 3 = 7" or "Edge 1 = 5". */
+export function relationWorking(route: Route, r: Relation, value: number, edgeName: EdgeName = (n) => `#${n}`): string {
+  if (r.minus.length === 0) return `${edgeName(Number(r.from.slice(1)))} = ${value}`;
+  return relationText(route, r, edgeName).replace('?', String(value));
 }
 
 /** "17 + 8 + ? + ? + 8 + 6 + 4 + 21" with hidden edges blank unless revealed. */

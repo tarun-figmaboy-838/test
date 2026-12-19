@@ -1,4 +1,4 @@
-// The crew as pixel-art sprites in the 3D world (HD-2D). Frames come from Figma AI sprite sheets, packed per
+// The crew as comic 3D-render sprites in the 3D world. Frames come from Figma AI sprite sheets, packed per
 // character by tools/sprites/build_atlas.py. Each person is a camera-facing card that picks a side, front or back
 // view from where the camera is, mirrors to face the way they move, animates by frame and casts a sun-facing
 // shadow. The parts that touch the world stay 3D: the pulley trolley on the cable, its straps to the hands and the
@@ -12,16 +12,26 @@ import { HANG_H } from './layout';
 
 export type ActionName =
   | 'idle' | 'wave' | 'waveBig' | 'signal' | 'aim' | 'fire' | 'clip' | 'hang' | 'brake' | 'land' | 'stepOff'
-  | 'greet' | 'cheer' | 'walk' | 'skydive' | 'canopy' | 'flare' | 'touchdown' | 'crouchExit' | 'hangUp';
+  | 'greet' | 'cheer' | 'walk' | 'skydive' | 'canopy' | 'flare' | 'touchdown' | 'crouchExit' | 'hangUp'
+  // Comic reactions (one shot, then the pose holds until the next action).
+  | 'oops' | 'facepalm' | 'shrug' | 'nervous' | 'surprised' | 'dizzy' | 'frantic' | 'thumbsUp' | 'laugh' | 'slump'
+  | 'point' | 'victory';
+
+/** The comic reactions, for feedback on a wrong answer, a near miss or a win. */
+export const REACTIONS = ['oops', 'facepalm', 'shrug', 'nervous', 'surprised', 'dizzy', 'frantic', 'thumbsUp', 'laugh', 'slump', 'point', 'victory'] as const;
 
 type P2 = [number, number];
 interface Frame { x: number; y: number; w: number; h: number; feet: P2; head: P2; shoulder: P2; hands?: [P2, P2]; grip?: P2; muzzle?: P2 }
-interface CharAtlas { size: [number, number]; file: string; frames: Record<string, Frame> }
+interface CharAtlas { size: [number, number]; file: string; ppm?: number; frames: Record<string, Frame> }
 const ATLAS = atlasData as unknown as { ppm: number; fallback: string; chars: Record<string, CharAtlas> };
 
 type View = 'side' | 'front' | 'back';
-/** Frame lists per view (side frames face screen-right). A "*" suffix mirrors that frame. */
-interface Clip { side: string[]; front?: string[]; back?: string[]; fps?: number; bob?: number; hop?: number; breathe?: boolean }
+/** Frame lists per view (side frames face screen-right). A "*" suffix mirrors that frame. jump = one hop of that
+ * height (m) as the clip starts; shake = a roll wobble (rad) while a one-shot clip plays. */
+interface Clip {
+  side: string[]; front?: string[]; back?: string[]; fps?: number; bob?: number; hop?: number; breathe?: boolean;
+  jump?: number; shake?: number; shakeHz?: number;
+}
 
 const CLIPS: Record<ActionName, Clip> = {
   idle: { side: ['idle'], front: ['f_idle'], back: ['b_idle'], breathe: true },
@@ -44,9 +54,29 @@ const CLIPS: Record<ActionName, Clip> = {
   touchdown: { side: ['land'] },
   crouchExit: { side: ['crouch'], breathe: true },
   hangUp: { side: ['hangUp'], front: ['f_hang'], back: ['b_hang'] },
+  oops: { side: ['oops'], jump: 0.12, breathe: true },
+  facepalm: { side: ['facepalm'], breathe: true },
+  shrug: { side: ['shrug'], jump: 0.04, breathe: true },
+  nervous: { side: ['nervous'], shake: 0.035, shakeHz: 7, breathe: true },
+  surprised: { side: ['surprised'], jump: 0.35 },
+  dizzy: { side: ['dizzy'], shake: 0.13, shakeHz: 1.6 },
+  frantic: { side: ['frantic'], hop: 0.06, shake: 0.06, shakeHz: 6 },
+  thumbsUp: { side: ['thumbsUp'], jump: 0.08, breathe: true },
+  laugh: { side: ['laugh'], shake: 0.045, shakeHz: 8, breathe: true },
+  slump: { side: ['slump'], breathe: true },
+  point: { side: ['point'], breathe: true },
+  victory: { side: ['victory'], jump: 0.45 },
 };
 
-const ONE_SHOT: Partial<Record<ActionName, number>> = { fire: 0.6, clip: 0.28, land: 0.5, stepOff: 1.0, touchdown: 0.8, greet: 1.4, hangUp: 1.3 };
+const ONE_SHOT: Partial<Record<ActionName, number>> = {
+  fire: 0.6, clip: 0.28, land: 0.5, stepOff: 1.0, touchdown: 0.8, greet: 1.4, hangUp: 1.3,
+  oops: 1.3, facepalm: 1.6, shrug: 1.4, nervous: 1.6, surprised: 1.2, dizzy: 1.8, frantic: 1.6, thumbsUp: 1.4,
+  laugh: 1.6, slump: 1.8, point: 1.4, victory: 1.4,
+};
+/** How long a clip's starting jump takes, s. */
+const JUMP_T = 0.45;
+/** Hands under the pulley: just below its carabiner, so the fists visibly hold the trolley's straps. */
+const GRIP_DROP = 0.24;
 const AFTER: Partial<Record<ActionName, ActionName>> = { fire: 'aim', touchdown: 'idle', stepOff: 'idle', greet: 'idle', hangUp: 'idle' };
 const BUILD_HEIGHT: Record<string, number> = { a: 1.05, b: 1, c: 0.93 };
 
@@ -84,7 +114,9 @@ export class SpriteKit {
   private loader = new THREE.TextureLoader();
   readonly pulleyGeo: { plate: THREE.BufferGeometry; wheel: THREE.BufferGeometry; biner: THREE.BufferGeometry };
   readonly pulleyMat: { steel: THREE.MeshStandardMaterial; dark: THREE.MeshStandardMaterial };
-  readonly strapMat = new THREE.LineBasicMaterial({ color: '#1b1e22' });
+  readonly strapMat = new THREE.MeshStandardMaterial({ color: '#1d2126', roughness: 0.75 });
+  /** A unit strap along +y (0..1), scaled to length and turned to its two ends. */
+  readonly strapGeo = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
 
   constructor(private maxAnisotropy = 4) {
     this.pulleyGeo = {
@@ -106,7 +138,7 @@ export class SpriteKit {
       const src = window.LLR_SPRITES?.[id] ?? ATLAS.chars[id].file;
       const tex = await this.loader.loadAsync(src);
       tex.colorSpace = THREE.SRGBColorSpace;
-      tex.magFilter = THREE.NearestFilter; // crisp pixels up close
+      tex.magFilter = THREE.LinearFilter; // smooth painted art up close
       tex.minFilter = THREE.LinearMipmapLinearFilter; // no shimmer far away
       tex.anisotropy = this.maxAnisotropy;
       tex.generateMipmaps = true;
@@ -140,6 +172,7 @@ export class SpriteKit {
     for (const g of Object.values(this.pulleyGeo)) g.dispose();
     for (const m of Object.values(this.pulleyMat)) m.dispose();
     this.strapMat.dispose();
+    this.strapGeo.dispose();
   }
 }
 
@@ -150,6 +183,7 @@ const _q = new THREE.Quaternion();
 const _camPos = new THREE.Vector3();
 const _right = new THREE.Vector3();
 const _zAxis = new THREE.Vector3(0, 0, 1);
+const _yAxis = new THREE.Vector3(0, 1, 0);
 
 export class SpritePerson {
   readonly id: string;
@@ -168,8 +202,9 @@ export class SpritePerson {
   private mat: THREE.MeshBasicMaterial;
   private pulley = new THREE.Group();
   private wheels: THREE.Mesh[] = [];
-  private straps: THREE.LineSegments;
-  private strapPos: Float32Array;
+  private straps: THREE.Mesh[] = [];
+  /** Pixels per metre of this person's atlas. */
+  private ppm: number;
   private canopy: Canopy | null = null;
   private cur: ActionName = 'idle';
   private tCur = 0;
@@ -193,12 +228,13 @@ export class SpritePerson {
     this.phase = hash(look.id) * 10;
     this.atlas = kit.atlas(look.id);
     this.tex = kit.texture(look.id);
+    this.ppm = this.atlas.ppm ?? kit.ppm;
     // A character still on the lead rescuer's sheet takes its own height from its build.
     this.scale = kit.atlasId(look.id) === look.id ? 1 : (BUILD_HEIGHT[look.build] ?? 1);
     this.root.name = `Sprite:${look.id}`;
 
     this.geo = new THREE.PlaneGeometry(1, 1);
-    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide, toneMapped: false });
+    this.mat = new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, alphaToCoverage: true, side: THREE.DoubleSide, toneMapped: false });
     this.mesh = new THREE.Mesh(this.geo, this.mat);
     this.mesh.name = 'Card';
     this.card.add(this.mesh);
@@ -228,13 +264,15 @@ export class SpritePerson {
     this.pulley.visible = false;
     this.root.add(this.pulley);
 
-    this.strapPos = new Float32Array(12);
-    const sg = new THREE.BufferGeometry();
-    sg.setAttribute('position', new THREE.BufferAttribute(this.strapPos, 3));
-    this.straps = new THREE.LineSegments(sg, kit.strapMat);
-    this.straps.frustumCulled = false;
-    this.straps.visible = false;
-    this.root.add(this.straps);
+    // Two short webbing straps from the carabiner to the fists.
+    for (let i = 0; i < 2; i++) {
+      const s = new THREE.Mesh(kit.strapGeo, kit.strapMat);
+      s.name = 'Strap';
+      s.frustumCulled = false;
+      s.visible = false;
+      this.straps.push(s);
+      this.root.add(s);
+    }
 
     this.setFrame('idle', false);
   }
@@ -278,7 +316,7 @@ export class SpritePerson {
   setClipped(on: boolean): void {
     this.clipped = on;
     this.pulley.visible = on;
-    this.straps.visible = on;
+    for (const s of this.straps) s.visible = on;
   }
 
   setWheelSpin(rad: number): void {
@@ -312,7 +350,7 @@ export class SpritePerson {
       this.root.add(this.canopy.group);
     }
     this.canopy.group.visible = true;
-    this.canopy.group.position.set(0, 1.62 * this.scale, 0);
+    this.placeCanopy();
     const k = THREE.MathUtils.clamp(settle, 0, 1);
     this.canopy.group.rotation.set(-1.5 * k * (2 - k), this.yaw, 0, 'YXZ');
     this.canopy.group.scale.set(1, 1 - 0.55 * k, 1);
@@ -343,7 +381,14 @@ export class SpritePerson {
     const grip = this.suspended && !!(this.atlas.frames[name] ?? this.atlas.frames.idle).grip;
     if (name !== this.frameKey || mirror !== this.frameMirror || grip !== (this.anchorKind === 'grip')) this.setFrame(name, mirror);
     this.place(time);
+    if (this.canopy?.group.visible) this.placeCanopy();
     this.canopy?.update(dt, time);
+  }
+
+  /** The canopy's risers meet at the diver's shoulders in the frame on screen, so it never floats off the body. */
+  private placeCanopy(): void {
+    if (!this.canopy) return;
+    this.frameLocal(this.frame.shoulder, this.canopy.group.position);
   }
 
   private chooseView(): void {
@@ -373,12 +418,15 @@ export class SpritePerson {
     return out.copy(this.root.position);
   }
 
-  /** How far below the cable the hands are, so the feet end up exactly HANG_H below it. */
+  /** How far below the cable the fists are: just under the pulley's carabiner, whatever the legs are doing. */
   private gripDrop(): number {
-    const f = this.frame;
-    const grip = f.grip ?? f.head;
-    const body = ((f.feet[1] - grip[1]) / this.kit.ppm) * this.scale;
-    return THREE.MathUtils.clamp(HANG_H * this.scale - body, 0.06, 0.5);
+    return GRIP_DROP * this.scale;
+  }
+
+  /** The pivot hanging under the pulley: exactly between the two fists. */
+  private gripPoint(f: Frame): P2 {
+    if (f.hands) return [(f.hands[0][0] + f.hands[1][0]) / 2, (f.hands[0][1] + f.hands[1][1]) / 2];
+    return f.grip ?? f.head;
   }
 
   private setFrame(name: string, mirror: boolean): void {
@@ -386,10 +434,10 @@ export class SpritePerson {
     this.frame = f;
     this.frameKey = name;
     this.frameMirror = mirror;
-    const k = this.scale / this.kit.ppm;
+    const k = this.scale / this.ppm;
     // Hanging from the pulley the card pivots at the hands (they hold the trolley); otherwise at the feet.
     this.anchorKind = this.suspended && f.grip ? 'grip' : 'feet';
-    const a = this.anchorKind === 'grip' ? (f.grip as P2) : f.feet;
+    const a = this.anchorKind === 'grip' ? this.gripPoint(f) : f.feet;
     let left = -a[0] * k, right = (f.w - a[0]) * k;
     if (mirror) [left, right] = [-right, -left];
     const top = a[1] * k, bottom = -(f.h - a[1]) * k;
@@ -406,15 +454,24 @@ export class SpritePerson {
     this.geo.computeBoundingSphere();
   }
 
-  /** A frame pixel as a world point, through the card's current transform. */
-  private framePoint(px: P2, out: THREE.Vector3): THREE.Vector3 {
+  /** A frame pixel in the card's mesh space. */
+  private frameMesh(px: P2, out: THREE.Vector3): THREE.Vector3 {
     const f = this.frame;
-    const k = this.scale / this.kit.ppm;
-    const a = this.anchorKind === 'grip' ? (f.grip as P2) : f.feet;
+    const k = this.scale / this.ppm;
+    const a = this.anchorKind === 'grip' ? this.gripPoint(f) : f.feet;
     let x = (px[0] - a[0]) * k;
     if (this.frameMirror) x = -x;
-    out.set(x, (a[1] - px[1]) * k, 0);
-    return this.mesh.localToWorld(out);
+    return out.set(x, (a[1] - px[1]) * k, 0);
+  }
+
+  /** A frame pixel as a world point, through the card's current transform. */
+  private framePoint(px: P2, out: THREE.Vector3): THREE.Vector3 {
+    return this.mesh.localToWorld(this.frameMesh(px, out));
+  }
+
+  /** A frame pixel in root space (root never rotates), from the card's pose alone: no lag when root moves. */
+  private frameLocal(px: P2, out: THREE.Vector3): THREE.Vector3 {
+    return this.frameMesh(px, out).multiply(this.mesh.scale).applyQuaternion(this.card.quaternion).add(this.card.position);
   }
 
   private place(time: number): void {
@@ -426,7 +483,10 @@ export class SpritePerson {
     // Life: breathing, walking bob and cheering hops, each person on their own phase.
     let lift = 0;
     if (clip.bob) lift += clip.bob * Math.abs(Math.sin((this.tCur * (clip.fps ?? 7) * Math.PI) / 2));
-    if (clip.hop) lift += clip.hop * Math.abs(Math.sin(time * 2 * Math.PI * 1.5 + this.phase));
+    const shot = ONE_SHOT[this.cur];
+    const playing = !shot || this.tCur < shot;
+    if (clip.hop && playing) lift += clip.hop * Math.abs(Math.sin(time * 2 * Math.PI * 1.5 + this.phase));
+    if (clip.jump && this.tCur < JUMP_T) lift += clip.jump * Math.sin((Math.PI * this.tCur) / JUMP_T);
     this.card.position.y += lift;
     const breathe = clip.breathe || this.cur === 'idle' ? 1 + 0.012 * Math.sin(time * 1.7 + this.phase) : 1;
     this.mesh.scale.set(1, breathe, 1);
@@ -436,6 +496,11 @@ export class SpritePerson {
       const along = Math.sin(this.yaw) * _right.x + Math.cos(this.yaw) * _right.z;
       let roll = this.suspended ? -this.swing * along : 0;
       if (this.cur === 'skydive') roll += 0.05 * Math.sin(time * 3.1 + this.phase);
+      if (clip.shake && playing) {
+        // Settles to still as the one-shot ends.
+        const fade = shot ? 1 - this.tCur / shot : 1;
+        roll += clip.shake * fade * Math.sin(this.tCur * 2 * Math.PI * (clip.shakeHz ?? 4));
+      }
       this.card.quaternion.copy(cam.quaternion).multiply(_q.setFromAxisAngle(_zAxis, roll));
     }
     // The shadow card turns to the sun about the vertical, standing where the body is.
@@ -451,17 +516,19 @@ export class SpritePerson {
   }
 
   private updateStraps(): void {
-    this.root.updateMatrixWorld(true);
     const f = this.frame;
     const hands = f.hands ?? [f.shoulder, f.shoulder];
-    // Pulley carabiner in root space, then each hand in root space.
-    _v2.set(0, -0.13, 0).applyEuler(this.pulley.rotation).add(this.pulley.position);
+    // Bottom of the pulley's carabiner in root space, then a strap to each fist in root space.
+    _v2.set(0, -0.16, 0).applyEuler(this.pulley.rotation).add(this.pulley.position);
     for (let i = 0; i < 2; i++) {
-      this.framePoint(hands[i], _v);
-      this.root.worldToLocal(_v);
-      this.strapPos.set([_v2.x, _v2.y, _v2.z, _v.x, _v.y, _v.z], i * 6);
+      this.frameLocal(hands[i], _v);
+      const s = this.straps[i];
+      _v.sub(_v2);
+      const len = Math.max(0.02, _v.length());
+      s.position.copy(_v2);
+      s.quaternion.setFromUnitVectors(_yAxis, _v.divideScalar(len));
+      s.scale.set(0.04 * this.scale, len, 0.02 * this.scale);
     }
-    (this.straps.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
   }
 
   /** Sunlight on the unlit card, set by the world each frame. */
@@ -479,7 +546,6 @@ export class SpritePerson {
     this.mat.dispose();
     (this.shadowCard.material as THREE.Material).dispose();
     this.shadowCard.customDepthMaterial?.dispose();
-    this.straps.geometry.dispose();
     this.canopy?.dispose();
     this.canopy = null;
   }

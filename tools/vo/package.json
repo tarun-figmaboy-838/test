@@ -1,0 +1,9 @@
+{
+  "name": "llr-vo-build",
+  "private": true,
+  "description": "Build-time only: records the game's voice-over with Kokoro-82M (open-source, runs locally). Never shipped with the game.",
+  "type": "module",
+  "dependencies": {
+    "kokoro-js": "1.2.1"
+  }
+}

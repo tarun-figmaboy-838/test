@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import missions from '../../js/data/missions.json';
 import { buildRoute, type MissionData, RouteError, toWorld } from '../../js/game/route';
 import { planShot, rideProgress, rideSeconds, simulateRun, spanSag, flightSeconds } from '../../js/game/rope';
-import { diagnose, ladderLevel, relationText, relationValue, sumText, teachingFor } from '../../js/game/teaching';
+import { diagnose, ladderLevel, relationText, relationValue, relationWorking, sumText, teachingFor } from '../../js/game/teaching';
 
 const data = missions as unknown as MissionData[];
 const routes = data.map(buildRoute);
@@ -50,10 +50,10 @@ describe('ordered edge arrays', () => {
     // Twin Steps edge 8 is the bottom (y = 0): outward is south.
     expect(twin.edges[7].normal[1]).toBeCloseTo(-1);
   });
-  it('maps one rope unit to 10 m, north to -z, centred on the bounds', () => {
+  it('maps one rope unit to 15 m (channels too wide to swim), north to -z, centred on the bounds', () => {
     const w = toWorld(palm, [16, 11]);
-    expect(w.x).toBeCloseTo(80);
-    expect(w.z).toBeCloseTo(-55);
+    expect(w.x).toBeCloseTo(120);
+    expect(w.z).toBeCloseTo(-82.5);
   });
 });
 
@@ -130,10 +130,10 @@ describe('rope legs', () => {
   it('sag, ride and flight timings stay in range', () => {
     expect(spanSag(30)).toBeCloseTo(0.24);
     expect(spanSag(210)).toBe(0.9);
-    expect(rideSeconds(30)).toBeCloseTo(1.7);
-    expect(rideSeconds(210)).toBeCloseTo(4.2);
-    expect(flightSeconds(30)).toBeCloseTo(0.4);
-    expect(flightSeconds(210)).toBeCloseTo(0.9);
+    expect(rideSeconds(45)).toBeCloseTo(1.9);
+    expect(rideSeconds(315)).toBeCloseTo(5.2);
+    expect(flightSeconds(45)).toBeCloseTo(0.45);
+    expect(flightSeconds(315)).toBeCloseTo(1.05);
     let last = 0;
     for (let i = 0; i <= 100; i++) {
       const p = rideProgress(i / 100);
@@ -159,6 +159,13 @@ describe('teaching', () => {
     expect(relationText(twin, teachingFor('twin-steps').relations[0])).toBe('17 − 8 − 4 = ?');
     expect(relationText(twin, teachingFor('twin-steps').relations[1])).toBe('21 − 8 − 6 = ?');
     expect(relationText(kite, teachingFor('kite-point').relations[0])).toBe('16 − 6 − 3 = ?');
+    // A hidden edge that simply matches another names that edge, never its length (the answer).
+    expect(relationText(kite, teachingFor('kite-point').relations[1], (n) => `Edge ${n}`)).toBe('? = Edge 1');
+    expect(relationWorking(kite, teachingFor('kite-point').relations[1], 14, (n) => `Edge ${n}`)).toBe('Edge 1 = 14');
+    expect(relationWorking(twin, teachingFor('twin-steps').relations[0], 5)).toBe('17 − 8 − 4 = 5');
+    for (const r of routes) for (const rel of teachingFor(r.id).relations) {
+      expect(relationText(r, rel)).not.toMatch(new RegExp(`(^|\\D)${r.edges[rel.edge - 1].length}(\\D|$)`));
+    }
     expect(sumText(twin)).toBe('17 + 8 + ? + ? + 8 + 6 + 4 + 21');
     expect(sumText(twin, [], false)).toBe('17 + 8 + 5 + 7 + 8 + 6 + 4 + 21');
   });

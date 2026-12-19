@@ -208,6 +208,10 @@ export class Audio {
       case 'beacon': this.tone({ bus: 'music', type: 'sine', f: 783.99 * (opts.rate ?? 1), dur: 1.4, gain: 0.07 * k, attack: 0.05 }); break;
       case 'resolution': [261.63, 329.63, 392, 523.25, 659.25].forEach((f, i) => this.tone({ bus: 'music', type: 'triangle', f, at: i * 0.09, dur: 3.2, gain: 0.07 * k, attack: 0.05, filter: 2200 })); this.tone({ bus: 'music', type: 'sine', f: 130.81, dur: 3.6, gain: 0.1 * k, attack: 0.2 }); break;
       case 'splashRing': this.noise({ bus: 'effects', dur: 0.4, gain: 0.12 * k, type: 'lowpass', f: 1200, f2: 300, pan }); break;
+      // comic feedback: a springy boing, a sad trombone, a cartoon pop
+      case 'boing': this.tone({ bus: 'effects', type: 'sine', f: 150, f2: 520, dur: 0.18, gain: 0.12 * k }); this.tone({ bus: 'effects', type: 'sine', f: 520, f2: 210, at: 0.16, dur: 0.32, gain: 0.1 * k }); break;
+      case 'wahWah': [392, 370, 349.23, 311.13].forEach((f, i) => this.tone({ bus: 'effects', type: 'sawtooth', f, f2: i === 3 ? 277 : f * 0.985, at: i * 0.28, dur: i === 3 ? 0.75 : 0.26, gain: 0.045 * k, attack: 0.03, filter: 1400 })); break;
+      case 'pop': this.tone({ bus: 'effects', type: 'sine', f: 600, f2: 1300, dur: 0.07, gain: 0.08 * k }); this.noise({ bus: 'effects', dur: 0.05, gain: 0.08 * k, f: 3000, q: 1.5 }); break;
       case 'reveal': this.tone({ bus: 'effects', type: 'sine', f: 880, dur: 0.25, gain: 0.05 * k }); break;
       default: break;
     }

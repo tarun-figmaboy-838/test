@@ -3,17 +3,19 @@
 // channel of at least 10 m to every other island and open water under every rope span. Divers' islands are Maldives-
 // style coral islands: very low and flat, white coral-sand beaches all round (wider on the lagoon side) and a dense
 // core of coconut palms and scrub; they flood in stages. Relays sit on tiny sand-and-rock reef islets. Base is the one
-// high, stable rocky headland, with the lighthouse. On every diver and relay island a galvanised-steel lattice anchor
-// tower (cross-bracing, ladder, concrete footings) carries the railed wooden platform (top at DECK_H) and the orange
-// portal gantry whose anchor ring is exactly at the post's ring point; when an island floods, the sand and palms go
-// under and the tower stays. Everything sits on a shallow reef platform (pale sand flats, turquoise lagoon, a line of
-// breakers at the reef edge, then deep ocean). Procedural only: no texture files, no network.
+// high, stable rocky headland, with the lighthouse. Every rope joint is natural rock, nothing built: each post stands
+// on a steep karst pinnacle (a sea stack on the relays) whose flat summit ledge is at DECK_H over the standing area,
+// with strata, rain streaks, moss at the foot and a path of cut steps spiralling down the side away from the ropes.
+// Behind the ring a rock horn rises from the rim and curls over the ledge; a bolted steel plate under its tip holds
+// the anchor ring exactly at the post's ring point, where the rope shoots to and latches. When an island floods, the
+// sand and palms go under and the rock stays. Everything sits on a shallow reef platform (pale sand flats, turquoise
+// lagoon, a line of breakers at the reef edge, then deep ocean). Procedural only: no texture files, no network.
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Route } from '../game/route';
 import { spanSag } from '../game/rope';
-import { CABLE_H, DECK_H, DECK_HALF, HANG_H, WIND, cablePoint, outwardWorld, postWorld, ringWorld } from './layout';
+import { CABLE_H, DECK_H, DECK_HALF, HANG_H, STOP_BEFORE_RING, WIND, cablePoint, landingSpots, outwardWorld, postWorld, ringWorld } from './layout';
 
 export type Theme = 'palm' | 'kite' | 'twin';
 
@@ -21,6 +23,8 @@ export interface IslandWorld {
   readonly group: THREE.Group;
   readonly shoreMap: THREE.CanvasTexture;
   readonly shoreRect: { x0: number; z0: number; size: number };
+  /** World box (x, z) round all dry land, for framing a view of every island. */
+  readonly landRect: { minX: number; maxX: number; minZ: number; maxZ: number };
   setFlood(perPickup: number[], tideLevel: number): void;
   setGateShut(f: number): void;
   setBeacons(f: number): void;
@@ -306,33 +310,6 @@ function boulderGeometry(): THREE.BufferGeometry {
   return g;
 }
 
-function woodTexture(): THREE.CanvasTexture {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d') as CanvasRenderingContext2D;
-  const r = rng(11);
-  for (let i = 0; i < 8; i++) {
-    const shade = 0.85 + r() * 0.2;
-    g.fillStyle = `rgb(${Math.round(150 * shade)},${Math.round(108 * shade)},${Math.round(70 * shade)})`;
-    g.fillRect(0, i * 32, 256, 31);
-    g.strokeStyle = 'rgba(70,45,25,0.25)';
-    for (let k = 0; k < 6; k++) {
-      g.beginPath();
-      const y = i * 32 + 4 + r() * 24;
-      g.moveTo(0, y);
-      g.bezierCurveTo(80, y + r() * 4 - 2, 170, y + r() * 4 - 2, 256, y + r() * 3 - 1.5);
-      g.stroke();
-    }
-    g.fillStyle = 'rgba(40,25,15,0.55)';
-    g.fillRect(0, i * 32 + 31, 256, 1);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1, 4);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 function glowTexture(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 64;
@@ -486,7 +463,8 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
   });
   const distCables = (x: number, z: number) => { let d = Infinity; for (const c of cables) d = Math.min(d, segDist(x, z, c.seg)); return d; };
   // The open-water part of every span: all of it except 12 m at each end, where the posts' own islands begin.
-  const NEAR = 12, WC = 7, SEP = 5;
+  // SEP: half the narrowest channel between two islands. Wide enough that nobody could wade or swim across.
+  const NEAR = 12, WC = 7, SEP = 14;
   const waterParts: Seg[] = cables.filter((c) => c.len > NEAR * 2 + 2).map((c) => {
     const dx = (c.b.x - c.a.x) / c.len, dz = (c.b.z - c.a.z) / c.len;
     return [c.a.x + dx * NEAR, c.a.z + dz * NEAR, c.b.x - dx * NEAR, c.b.z - dz * NEAR];
@@ -567,7 +545,7 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
         const taper = smooth(0, 10, Math.min(t, 1 - t) * Math.sqrt(l2));
         f = Math.max(f, 2.5 + (WC - 2.5 + 3 * vnoise(x * 0.06 + 1.7, z * 0.06)) * taper - segDist(x, z, w));
       }
-      // a channel of at least 10 m to every other island: 1-Lipschitz bisector of the two skeletons, offset by SEP
+      // a deep channel of at least 2*SEP to every other island: 1-Lipschitz bisector of the two skeletons, offset by SEP
       const di = segDist(x, z, s.skel);
       for (const o of routeIsles) if (o !== s) f = Math.max(f, SEP + 2 * vnoise(x * 0.05, z * 0.05 + 9) + (di - segDist(x, z, o.skel)) / 2);
       // islands grow away from the reef: almost no land inside the route
@@ -802,6 +780,223 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
     group.add(mesh);
   }
 
+  // ---------------------------------------------------------- rock peaks: every rope joint is a natural summit
+  // Each post stands on a steep pinnacle whose flat summit ledge is exactly at DECK_H over the old standing area
+  // (DECK_HALF), so every standing, clipping and landing spot is unchanged. Polar heightfield round the post: a flat
+  // ledge, a sheer rim, cliffs that flare into a talus apron, strata ledges, and a shelf of cut steps spiralling down
+  // the side away from the ropes. Wherever a rope passes, the rock stays under the riders' feet (carveCap).
+  const base = posts[0];
+  const baseIsle = routeIsles[0];
+  const terraceC = new THREE.Vector3(base.c.x + base.out.x * 7.2, DECK_H, base.c.z + base.out.z * 7.2);
+  const hookPos = new THREE.Vector3(base.c.x + base.out.x * 10.6 + base.side.x * 2.6, DECK_H + 1.9, base.c.z + base.out.z * 10.6 + base.side.z * 2.6);
+  const TAU = Math.PI * 2;
+  const islandGround = (x: number, z: number) => { let h = -5; for (const s of isles) h = Math.max(h, sampleGrid(s, s.Ht, x, z, -5)); return h; };
+  interface Peak {
+    vi: number; kind: Kind | 'terrace';
+    c: THREE.Vector3; out: THREE.Vector3; side: THREE.Vector3; back: THREE.Vector3; side2: THREE.Vector3;
+    seed: number; Wb: number; cliff: number; foot: number; top: number; disc: number; anchorD: number; footR: number;
+    path: { aTop: number; sign: number; span: number; yEnd: number } | null;
+    crag: { th: number; d: number; h: number } | null;
+    clip: ((x: number, z: number) => boolean) | null;
+  }
+  /** The anchor rock's foot stands this far behind the ring, on the ledge. */
+  const ANCHOR_D = 0.95, ANCHOR_FOOT = 0.75;
+  const SE_A = DECK_HALF.along + 0.7, SE_B = DECK_HALF.across + 0.7, SE_P = 3.6, PROF = 1.4;
+  const angNoise = (pk: Peak, th: number, f: number, o = 0) => vnoise(Math.cos(th) * f + pk.seed + o, Math.sin(th) * f - pk.seed + o * 0.7);
+  /** Distance from the post to the summit rim in direction th: always outside the standing area. */
+  const rimAt = (pk: Peak, th: number) => {
+    const dx = Math.cos(th), dz = Math.sin(th);
+    let r: number, minR: number;
+    if (pk.disc > 0) {
+      minR = pk.disc;
+      r = pk.disc + 0.4 * angNoise(pk, th, 2.5);
+    } else {
+      const ca = Math.abs(dx * pk.out.x + dz * pk.out.z), cb = Math.abs(dx * pk.side.x + dz * pk.side.z);
+      minR = Math.min(DECK_HALF.along / Math.max(1e-6, ca), DECK_HALF.across / Math.max(1e-6, cb)) + 0.12;
+      r = Math.pow(Math.pow(ca / SE_A, SE_P) + Math.pow(cb / SE_B, SE_P), -1 / SE_P) + 0.8 * angNoise(pk, th, 2.2) + 0.45 * angNoise(pk, th, 5.5, 3);
+    }
+    if (pk.clip) while (r > minR && pk.clip(pk.c.x + dx * r, pk.c.z + dz * r)) r -= 0.1;
+    return Math.max(r, minR);
+  };
+  /** Cliff-to-foot width: buttresses and gullies round the peak. */
+  const flankW = (pk: Peak, th: number) => pk.Wb * (0.62 + 0.75 * angNoise(pk, th, 1.3, 11) + 0.35 * (angNoise(pk, th, 6, 17) - 0.5));
+  const pathY = (pk: Peak, th: number) => {
+    const p = pk.path;
+    if (!p) return null;
+    const d = ((((th - p.aTop) * p.sign) % TAU) + TAU) % TAU;
+    return d > p.span ? null : pk.top - (pk.top - p.yEnd) * (d / p.span);
+  };
+  const flankF = (t: number) => (t >= 1 ? 1 : 1 - Math.pow(1 - Math.max(0, t), PROF));
+  /** The smooth mountain profile: a short sheer cliff under the rim, then a slope that eases into a scree apron. */
+  const profileH = (pk: Peak, th: number, rho: number, rim: number, W: number) => {
+    const top = pk.top - 0.22, cd = pk.cliff * (0.6 + 0.8 * angNoise(pk, th, 3, 23));
+    return top - cd * smooth(0, 1.1, rho - rim) - (top - cd - pk.foot) * flankF((rho - rim) / W);
+  };
+  /** Where the profile reaches height y (the path shelf follows it round). */
+  const profileRho = (pk: Peak, th: number, y: number, rim: number, W: number) => {
+    let lo = rim, hi2 = rim + W;
+    for (let i = 0; i < 22; i++) { const m = (lo + hi2) / 2; if (profileH(pk, th, m, rim, W) > y) lo = m; else hi2 = m; }
+    return (lo + hi2) / 2;
+  };
+  /** The standing area: kept dead flat at the summit height and never carved. */
+  const onLedge = (pk: Peak, x: number, z: number) => {
+    const dx = x - pk.c.x, dz = z - pk.c.z;
+    if (pk.disc > 0) return Math.hypot(dx, dz) < pk.disc - 0.3;
+    return Math.abs(dx * pk.out.x + dz * pk.out.z) < DECK_HALF.along + 0.15 && Math.abs(dx * pk.side.x + dz * pk.side.z) < DECK_HALF.across + 0.15;
+  };
+  interface PeakSample { h: number; shelf: number; t: number }
+  const peakAt = (pk: Peak, rho: number, th: number, res: PeakSample = { h: 0, shelf: 0, t: -1 }): PeakSample => {
+    const x = pk.c.x + Math.cos(th) * rho, z = pk.c.z + Math.sin(th) * rho;
+    const rim = rimAt(pk, th);
+    const flat = onLedge(pk, x, z);
+    res.shelf = 0;
+    if (rho <= rim) {
+      res.t = -1;
+      res.h = flat ? pk.top : pk.top + (vnoise(x * 0.9, z * 0.9) - 0.5) * 0.12 - 0.22 * smooth(rim - 0.6, rim, rho);
+    } else {
+      const W = flankW(pk, th);
+      const t = (rho - rim) / W;
+      let h = profileH(pk, th, rho, rim, W);
+      const yp = pathY(pk, th);
+      const rp = yp !== null ? profileRho(pk, th, yp, rim, W) : 0;
+      const nearPath = yp !== null ? 1 - smooth(1, 2.5, Math.abs(rho - rp)) : 0;
+      // buttresses and hollows, then bedding planes weathered into small ledges
+      h += (fbm(x * 0.11 + pk.seed, z * 0.11 - pk.seed, 3) - 0.45) * 3.4 * smooth(0.04, 0.22, t) * (1 - smooth(0.7, 1, t)) * (1 - nearPath);
+      const q = 1.25, k = (h - pk.foot) / q, fl = Math.floor(k);
+      h += (pk.foot + (fl + smooth(0.6, 1, k - fl)) * q - h) * 0.4 * smooth(0.02, 0.15, t) * (1 - smooth(0.75, 1, t));
+      if (yp !== null) {
+        const w = 1 - smooth(0.7, 1.05, Math.abs(rho - rp));
+        if (w > 0) { h += (yp - 0.2 - h) * w; res.shelf = w; }
+      }
+      res.t = t;
+      res.h = h;
+    }
+    if (!flat) res.h = Math.min(res.h, carveCap(x, z));
+    return res;
+  };
+  const inTerrace = (x: number, z: number) => Math.hypot(x - terraceC.x, z - terraceC.z) < 4.55;
+  const peaks: Peak[] = posts.map(({ post, c, out, side }, vi) => {
+    const dirs = neighbourDirs(post.index);
+    const back = dirs.reduce((s, d) => s.sub(d), new THREE.Vector3());
+    if (back.length() < 0.2) back.copy(out); else back.normalize();
+    const kind = post.kind as Kind;
+    return {
+      vi, kind, c: c.clone().setY(0), out, side, back, side2: new THREE.Vector3(-back.z, 0, back.x),
+      seed: 13 + vi * 7.31 + (seedN % 97), Wb: kind === 'base' ? 6 : kind === 'relay' ? 6.5 : 9.5, cliff: kind === 'relay' ? 3.4 : 2.8,
+      foot: -2.5, top: DECK_H, disc: 0, anchorD: ANCHOR_D, footR: 0, path: null, crag: null, clip: kind === 'base' ? inTerrace : null,
+    };
+  });
+  // The Base terrace (where the finale crowd stands) is a flat rock outcrop too, a hair lower than the joint ledge.
+  peaks.push({
+    vi: -1, kind: 'terrace', c: terraceC.clone().setY(0), out: base.out, side: base.side, back: base.out, side2: base.side,
+    seed: 71 + (seedN % 13), Wb: 2.2, cliff: 0.8, foot: -2, top: DECK_H - 0.04, disc: 4.4, anchorD: 0, footR: 0, path: null, crag: null, clip: null,
+  });
+  const angTo = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  for (const pk of peaks) {
+    if (pk.anchorD > 0) {
+      // The anchor rock stands on the ledge right behind the ring: as far round from every rope as it can get while
+      // its foot stays a stride clear of every spot where people stand, fire, clip in or land, and the walks between
+      // them. pk.back/side2 become its axis.
+      const post = route.posts[pk.vi];
+      const spots = landingSpots(route, post.index);
+      const pts: THREE.Vector3[] = spots.slice();
+      const walks: Seg[] = [];
+      for (const e of route.edges) {
+        const A = ringWorld(route, e.from), B = ringWorld(route, e.to);
+        const dir = B.clone().sub(A).setY(0).normalize(), sd = new THREE.Vector3(-dir.z, 0, dir.x);
+        if (e.from === post.index) {
+          const fire = A.clone().addScaledVector(dir, -1.1).addScaledVector(sd, 0.75), clip = A.clone().addScaledVector(dir, 0.9);
+          pts.push(fire, clip);
+          for (const q of [...spots, fire]) walks.push([q.x, q.z, clip.x, clip.z]);
+        }
+        if (e.to === post.index) {
+          const arrive = B.clone().addScaledVector(dir, -STOP_BEFORE_RING);
+          pts.push(arrive);
+          for (const q of spots) walks.push([arrive.x, arrive.z, q.x, q.z]);
+        }
+      }
+      // at Base the crowd walks on to the terrace
+      if (pk.kind === 'base') walks.push([pk.c.x, pk.c.z, terraceC.x, terraceC.z]);
+      const cabA = neighbourDirs(post.index).map((d) => Math.atan2(d.z, d.x));
+      // standing spots are hard limits; the walks between them only a preference (the rock sits so close to the ring
+      // that some walk always passes near it)
+      let best = -Infinity, bestTh = Math.atan2(pk.back.z, pk.back.x), bestClr = 0;
+      // the rock stands as close behind the ring as the standing spots allow (out to the ledge edge, where a short
+      // steel tie runs back to the ring above head height)
+      let bestD = ANCHOR_D;
+      for (let i = 0; i < 144; i++) {
+        const th = (i / 144) * TAU;
+        const cableM = Math.min(...cabA.map((a) => angTo(th, a)));
+        if (cableM < 1.25) continue;
+        let clr = -Infinity, wclr = 0, D = ANCHOR_D;
+        for (let r = ANCHOR_D; r <= 3.2 + 1e-6; r += 0.05) {
+          const ax = pk.c.x + Math.cos(th) * r, az = pk.c.z + Math.sin(th) * r;
+          let c2 = Infinity, w2 = Infinity;
+          for (const q of pts) c2 = Math.min(c2, Math.hypot(q.x - ax, q.z - az));
+          for (const w of walks) w2 = Math.min(w2, segDist(ax, az, w));
+          c2 -= ANCHOR_FOOT + 0.3;
+          w2 -= ANCHOR_FOOT + 0.3;
+          if (c2 > clr) { clr = c2; wclr = w2; D = r; }
+          if (c2 >= 0.05) break;
+        }
+        const score = Math.min(clr, 0.05) * 20 + Math.min(wclr, 0.3) * 1.5 + Math.min(cableM, 2.4) * 0.6 - D * 0.5;
+        if (score > best) { best = score; bestTh = th; bestClr = clr; bestD = D; }
+      }
+      pk.anchorD = bestD;
+      if (bestClr < 0) console.warn(`[islands] post ${pk.vi}: anchor rock only ${bestClr.toFixed(2)} m clear of the standing spots`);
+      pk.back = new THREE.Vector3(Math.cos(bestTh), 0, Math.sin(bestTh));
+      pk.side2 = new THREE.Vector3(-pk.back.z, 0, pk.back.x);
+    }
+    if (pk.kind === 'diver' || pk.kind === 'relay') {
+      const thB = Math.atan2(pk.back.z, pk.back.x);
+      const post = route.posts[pk.vi];
+      const cableAngs = neighbourDirs(post.index).map((d) => Math.atan2(d.z, d.x));
+      // The summit crag, the mountain's highest point, stands where no rope runs and no gameplay camera looks from
+      // (the aim and ride cameras sit behind the outgoing rope).
+      if (pk.kind === 'diver') {
+        const outE = route.edges.find((e) => e.from === post.index);
+        const dOut = outE ? posts[outE.to].c.clone().sub(pk.c).setY(0).normalize() : pk.out.clone().negate();
+        const behindOut = Math.atan2(-dOut.z, -dOut.x);
+        let best = -Infinity;
+        for (let i = 0; i < 72; i++) {
+          const th = (i / 72) * TAU;
+          const margin = Math.min(...cableAngs.map((a) => angTo(th, a) - 1.25), angTo(th, behindOut) - 1.4, angTo(th, thB) - 0.7);
+          if (margin < 0) continue;
+          const d = 8.5;
+          const g = islandGround(pk.c.x + Math.cos(th) * d, pk.c.z + Math.sin(th) * d);
+          const score = margin + (g > 0.3 ? 0.6 : 0);
+          if (score > best) { best = score; pk.crag = { th, d, h: DECK_H + 3 + 1.5 * hash2(pk.seed, 9.1) }; }
+        }
+      }
+      // A shelf of steps winds down from beside the horn, the long way round and clear of the crag, onto the beach.
+      const cragSide = pk.crag ? Math.sign(Math.sin(pk.crag.th - thB)) || 1 : 0;
+      let bestG = -Infinity;
+      for (const sign of pk.crag ? [-cragSide] : [1, -1]) {
+        const span = pk.crag ? TAU - 0.575 - angTo(pk.crag.th, thB) - 0.85 : TAU - 1.15;
+        const aEnd = thB + sign * (0.575 + span);
+        const rr = rimAt(pk, aEnd) + flankW(pk, aEnd) * 0.75;
+        const g = islandGround(pk.c.x + Math.cos(aEnd) * rr, pk.c.z + Math.sin(aEnd) * rr);
+        if (g > bestG) { bestG = g; pk.path = { aTop: thB + sign * 0.575, sign, span, yEnd: Math.min(2.4, Math.max(0.3, g + 0.05)) }; }
+      }
+    }
+    // the visible foot: where the slope meets the beach (deeper rock stays under the sand)
+    let m = 0;
+    for (let i = 0; i < 72; i++) {
+      const th = (i / 72) * TAU, rim = rimAt(pk, th), W = flankW(pk, th);
+      m = Math.max(m, profileRho(pk, th, 0.2, rim, W) + 1.2);
+    }
+    if (pk.crag) m = Math.max(m, pk.crag.d + 5);
+    pk.footR = m;
+  }
+  const peakGround = (x: number, z: number) => {
+    let h = -5;
+    for (const pk of peaks) {
+      const dx = x - pk.c.x, dz = z - pk.c.z, rho = Math.hypot(dx, dz);
+      if (rho < pk.footR) h = Math.max(h, peakAt(pk, rho, Math.atan2(dz, dx)).h);
+    }
+    return h;
+  };
+
   // ---------------------------------------------------------- twin: a hint of basalt columns on the relay islets' rock
   if (twin) {
     const spacing = 1.1;
@@ -811,7 +1006,7 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       for (let gz = s.gz0, row = 0; gz < s.gz0 + (s.nz - 1) * CELL; gz += spacing * 0.866, row++) {
         for (let gx = s.gx0 + (row % 2 ? spacing / 2 : 0); gx < s.gx0 + (s.nx - 1) * CELL; gx += spacing) {
           const h = sampleGrid(s, s.Ht, gx, gz, 0);
-          if (h < 0.7 || Math.hypot(gx - s.px, gz - s.pz) < 5) continue;
+          if (h < 0.7 || Math.hypot(gx - s.px, gz - s.pz) < peaks[s.vertex].footR - 1.5) continue;
           const top = Math.floor((h + 0.15 + hash2(gx, gz) * 0.4) / 0.25) * 0.25;
           items.push({ x: gx, z: gz, h: top + 1.5, c: CrockA.clone().multiplyScalar(0.75 + hash2(gz, gx) * 0.35) });
         }
@@ -836,12 +1031,8 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
   }
 
   // ---------------------------------------------------------- landing pads that vegetation must leave clear
-  const base = posts[0];
-  const baseIsle = routeIsles[0];
-  const terraceC = new THREE.Vector3(base.c.x + base.out.x * 7.2, DECK_H, base.c.z + base.out.z * 7.2);
-  const hookPos = new THREE.Vector3(base.c.x + base.out.x * 10.6 + base.side.x * 2.6, DECK_H + 1.9, base.c.z + base.out.z * 10.6 + base.side.z * 2.6);
   const excl: [number, number, number][] = [];
-  for (const p of posts) excl.push([p.c.x, p.c.z, 6.5]);
+  for (const pk of peaks) if (pk.vi >= 0) excl.push([pk.c.x, pk.c.z, pk.footR + 0.5]);
   for (let t = -1; t <= 12; t += 2) excl.push([base.c.x + base.out.x * t, base.c.z + base.out.z * t, 8]);
   excl.push([baseIsle.lx, baseIsle.lz, 6.5], [hookPos.x, hookPos.z, 2.5]);
   let mast: THREE.Vector3 | null = null;
@@ -853,7 +1044,7 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       if (sloped(ein) && sloped(eout)) { tipV = v; break; }
     }
     const p = posts[tipV], s = routeIsles[tipV];
-    const mx = p.c.x + p.out.x * 6.5 + p.side.x * 1.5, mz = p.c.z + p.out.z * 6.5 + p.side.z * 1.5;
+    const md = Math.max(6.5, peaks[tipV].footR + 2), mx = p.c.x + p.out.x * md + p.side.x * 1.5, mz = p.c.z + p.out.z * md + p.side.z * 1.5;
     mast = new THREE.Vector3(mx, Math.max(0.2, sampleGrid(s, s.Ht, mx, mz, 0.5)) - 0.2, mz);
     excl.push([mx, mz, 3]);
   }
@@ -1012,6 +1203,37 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
     }
   }
 
+  // Fallen blocks round each peak's foot (they go under with the island) and scrub clinging to its ledges (it stays).
+  {
+    let sb = buckets.get(group);
+    if (!sb) { sb = newBucket(); buckets.set(group, sb); }
+    const smp: PeakSample = { h: 0, shelf: 0, t: -1 };
+    for (const pk of peaks) {
+      const s = pk.vi >= 0 ? routeIsles[pk.vi] : baseIsle;
+      const b = bucketOf(s);
+      for (let t = 0, got = 0, want = pk.kind === 'terrace' ? 0 : hi ? 8 : 4; t < 60 && got < want; t++) {
+        const th = rand() * TAU, rr = pk.footR - 0.6 - rand() * 2.6;
+        const x = pk.c.x + Math.cos(th) * rr, z = pk.c.z + Math.sin(th) * rr;
+        const y = Math.max(islandGround(x, z), peakAt(pk, rr, th, smp).h);
+        const sc = 0.45 + rand() * 1.1;
+        if (y < -0.7 || y > 3 || distCables(x, z) < 4.5 || y + sc > carveCap(x, z) - 0.3) continue;
+        addRock(b, x, z, y, sc);
+        got++;
+      }
+      for (let t = 0, got = 0, want = pk.kind === 'terrace' ? 3 : hi ? 16 : 7; t < 120 && got < want; t++) {
+        const th = rand() * TAU, rim = rimAt(pk, th);
+        const rr = got < 3 ? rim - 0.25 : rim + flankW(pk, th) * (0.05 + rand() * 0.8);
+        const x = pk.c.x + Math.cos(th) * rr, z = pk.c.z + Math.sin(th) * rr;
+        const y = peakAt(pk, rr, th, smp).h;
+        if (smp.shelf > 0.2 || onLedge(pk, x, z) || distCables(x, z) < 3.5 || y < 0.8) continue;
+        const dy = Math.abs(peakAt(pk, rr + 0.35, th, smp).h - peakAt(pk, rr - 0.35, th, smp).h);
+        if (dy > 0.75) continue;
+        addScrub(sb, x, z, y, 0.35 + rand() * 0.45);
+        got++;
+      }
+    }
+  }
+
   const trunkGeo = own(palmTrunkGeometry(C(PAL.trunk)));
   const crownGeo = own(palmCrownGeometry(C(PAL.frond), C(PAL.frondB), C('#6b4a2a')));
   const scrubGeo = own(scrubGeometry());
@@ -1045,170 +1267,258 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
     instanced(boulderGeo, boulderMat, b.rocks, b.rocksC, parent, hi);
   }
 
-  // ---------------------------------------------------------- decks, stilts, portal gantries, pennants (batched)
+  // ---------------------------------------------------------- rock peaks, horns, steps and anchor hardware (batched)
   const batch = new Batch();
-  const steel = own(new THREE.MeshStandardMaterial({ color: '#f47b22', roughness: 0.55, metalness: 0.08 }));
-  const darkSteel = own(new THREE.MeshStandardMaterial({ color: '#4a535a', roughness: 0.5, metalness: 0.2 }));
-  const deckMat = own(new THREE.MeshStandardMaterial({ map: own(woodTexture()), roughness: 0.85 }));
+  const darkSteel = own(new THREE.MeshStandardMaterial({ color: '#4a535a', roughness: 0.45, metalness: 0.35 }));
   const stiltMat = own(new THREE.MeshStandardMaterial({ color: '#6b4f36', roughness: 0.9 }));
   const white = own(new THREE.MeshStandardMaterial({ color: '#f4f2ea', roughness: 0.6 }));
   const stoneMat = own(new THREE.MeshStandardMaterial({ color: '#cfc6b4', roughness: 0.9 }));
   const redMat = own(new THREE.MeshStandardMaterial({ color: '#e5432c', roughness: 0.6 }));
   const darkMat = own(new THREE.MeshStandardMaterial({ color: '#25313a', roughness: 0.5 }));
   const signMat = own(new THREE.MeshStandardMaterial({ color: '#72e1cf', roughness: 0.5, emissive: '#1a4a44' }));
-  const towerMat = own(new THREE.MeshStandardMaterial({ color: '#c9cfd4', roughness: 0.5, metalness: 0.15 }));
   const concreteMat = own(new THREE.MeshStandardMaterial({ color: '#b6b1a7', roughness: 0.95 }));
-  const footings = new Map<THREE.Object3D, Batch>();
+  const peakMat = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true }));
   const unitBox = own(new THREE.BoxGeometry(1, 1, 1));
-  const stiltGeo = own(new THREE.CylinderGeometry(0.11, 0.13, 1, 6));
   const ringGeo = own(new THREE.TorusGeometry(0.2, 0.05, 8, 20));
-  const wheelGeo = own(new THREE.TorusGeometry(0.3, 0.07, 8, 20));
   const M = (pos: THREE.Vector3, q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1)) => new THREE.Matrix4().compose(pos, q, s);
   const beamM = (a: THREE.Vector3, b: THREE.Vector3, thick: number) =>
     M(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(Y, b.clone().sub(a).normalize()), new THREE.Vector3(thick, a.distanceTo(b), thick));
-
+  const ident = new THREE.Matrix4();
   const windYaw = yawOf(WIND);
-  const pennantGeo = own(new THREE.PlaneGeometry(0.9, 0.42, 10, 2));
-  pennantGeo.translate(0.45, 0, 0);
-  {
-    const p = pennantGeo.attributes.position;
-    for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) * (1 - (p.getX(i) / 0.9) * 0.85));
-    p.needsUpdate = true;
-  }
-  const pennantMat = own(new THREE.MeshStandardMaterial({ color: '#ffbf47', roughness: 0.7, side: THREE.DoubleSide }));
-  pennantMat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTime = wind.uTime;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uTime;')
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        float pf = position.x / 0.9;
-        transformed.z += sin(position.x * 7.0 - uTime * 9.0) * 0.09 * pf + sin(position.x * 13.0 - uTime * 14.0) * 0.02 * pf;
-        transformed.y -= pf * pf * 0.06;`);
-  };
-  const pennants = new THREE.InstancedMesh(pennantGeo, pennantMat, n);
-  pennants.frustumCulled = false;
-  group.add(pennants);
+  const Clichen = C('#d9d3b4'), tP = new THREE.Color(), tQ = new THREE.Color();
 
-  /** Galvanised lattice anchor tower under a platform: splayed legs to below the sand, girts, X-bracing, a ladder
-   * up the back face, and concrete footings that sink with the island when it floods (the tower itself stays). */
-  const buildTower = (vi: number, back: THREE.Vector3) => {
-    const { c, out, side } = posts[vi];
-    const s = routeIsles[vi];
-    const topY = DECK_H - 0.3, LA = 2.15, LC = 2.75, SPL = 0.55;
-    const legs = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([sa, sc]) => {
-      const top = new THREE.Vector3(c.x + out.x * sa * LA + side.x * sc * LC, topY, c.z + out.z * sa * LA + side.z * sc * LC);
-      const gx = c.x + out.x * sa * (LA + SPL) + side.x * sc * (LC + SPL), gz = c.z + out.z * sa * (LA + SPL) + side.z * sc * (LC + SPL);
-      const gy = Math.max(0.1, sampleGrid(s, s.Ht, gx, gz, 0.3));
-      const ground = new THREE.Vector3(gx, gy, gz);
-      return { sa, ground, top, at: (y: number) => top.clone().lerp(ground, (topY - y) / (topY - gy)) };
-    });
-    for (const l of legs) batch.add(unitBox, towerMat, beamM(l.at(-2.5), l.top, 0.2));
-    let fb = footings.get(s.root);
-    if (!fb) { fb = new Batch(); footings.set(s.root, fb); }
-    for (const l of legs) fb.add(unitBox, concreteMat, M(l.ground.clone().setY(l.ground.y + 0.1), yawQ(yawOf(out)), new THREE.Vector3(1.0, 0.55, 1.0)));
-    const y0 = Math.max(...legs.map((l) => l.ground.y)) + 0.6;
-    const nSec = Math.max(2, Math.round((topY - y0) / 2.3));
-    const levels = Array.from({ length: nSec + 1 }, (_, k) => y0 + ((topY - y0) * k) / nSec);
-    levels.forEach((y, k) => {
-      for (let i = 0; i < 4; i++) {
-        const a = legs[i], b = legs[(i + 1) % 4];
-        batch.add(unitBox, towerMat, beamM(a.at(y), b.at(y), 0.1));
-        if (k + 1 < levels.length) {
-          batch.add(unitBox, towerMat, beamM(a.at(y), b.at(levels[k + 1]), 0.055));
-          batch.add(unitBox, towerMat, beamM(b.at(y), a.at(levels[k + 1]), 0.055));
+  const peakColour = (pk: Peak, x: number, y: number, z: number, th: number, smp: PeakSample, out: THREE.Color, recess = 0) => {
+    rockColour(x, z, y, out);
+    out.multiplyScalar(1 - 0.32 * clamp01(recess) + 0.1 * (vnoise(x * 3.1 + y, z * 3.1 - y) - 0.5));
+    if (twin) out.multiplyScalar(0.84 + 0.22 * Math.abs(Math.sin(th * 30 + vnoise(x * 0.3, z * 0.3) * 2.4))); // basalt columns
+    if (smp.t < 0) {
+      // the summit: sun-bleached rock with lichen
+      out.multiplyScalar(1.06).lerp(Clichen, 0.28 * smooth(0.45, 0.8, vnoise(x * 1.6 + 3, z * 1.6)));
+    } else {
+      // rain streaks down the faces, darker in the gullies
+      const streak = smooth(0.55, 0.85, vnoise(Math.cos(th) * 11 + pk.seed, Math.sin(th) * 11 + y * 0.05));
+      out.multiplyScalar(0.96 - 0.24 * streak + 0.06 * (vnoise(x * 2.1, y * 2.1 + z) - 0.5));
+      // moss and grass take hold on the gentler apron, above the wet line
+      if (y > 0.7) {
+        // moss and scrub take hold wherever the slope eases: on the apron, and in patches up the strata ledges
+        tP.copy(Cgrass).lerp(CgrassB, vnoise(x * 0.3, z * 0.3)).multiplyScalar(0.85);
+        const patchy = smooth(0.38, 0.62, fbm(x * 0.15 + 3, z * 0.15 + y * 0.1, 2));
+        out.lerp(tP, Math.max(0.65 * smooth(0.45, 0.9, smp.t), 0.45 * smooth(0.12, 0.3, smp.t) * smooth(0.55, 0.7, vnoise(x * 0.6, y * 0.9 + z * 0.6))) * patchy);
+      }
+      if (smp.shelf > 0.4) out.lerp(tQ.copy(Csand).multiplyScalar(0.86), 0.3); // the worn path
+    }
+    return out;
+  };
+
+  const peakGeometry = (pk: Peak) => {
+    const segs = hi ? 84 : 44;
+    const ledgeK = [0.32, 0.62, 0.84, 0.95, 1];
+    const cliffS = hi ? [0.012, 0.035, 0.07, 0.11, 0.16, 0.22, 0.29, 0.37, 0.46, 0.56, 0.66, 0.76, 0.86, 0.95, 1.04, 1.15]
+      : [0.02, 0.07, 0.15, 0.26, 0.4, 0.56, 0.72, 0.88, 1.02, 1.15];
+    const rings = ledgeK.length + cliffS.length;
+    const pos: number[] = [pk.c.x, pk.top, pk.c.z], col: number[] = [], idx: number[] = [];
+    const smp: PeakSample = { h: 0, shelf: 0, t: -1 };
+    const c = new THREE.Color();
+    peakColour(pk, pk.c.x, pk.top, pk.c.z, 0, peakAt(pk, 0, 0, smp), c);
+    col.push(c.r, c.g, c.b);
+    for (let i = 0; i < segs; i++) {
+      const th = (i / segs) * TAU, cx = Math.cos(th), cz = Math.sin(th);
+      const rim = rimAt(pk, th), W = flankW(pk, th);
+      for (let k = 0; k < rings; k++) {
+        const rho = k < ledgeK.length ? rim * ledgeK[k] : rim + W * cliffS[k - ledgeK.length];
+        peakAt(pk, rho, th, smp);
+        let x = pk.c.x + cx * rho, z = pk.c.z + cz * rho, y = smp.h;
+        let recess = 0;
+        if (smp.t > 0) {
+          // crags: push the faces in and out so the polar grid never shows (recesses are shaded darker)
+          const n1 = vnoise(x * 0.45 + y * 0.37 + pk.seed, z * 0.45 - y * 0.41) - 0.5, n2 = vnoise(x * 1.3 - y * 0.9, z * 1.3 + y * 0.7 + pk.seed) - 0.5;
+          const j = (n1 * 1.5 + n2 * 0.5) * smooth(0.02, 0.1, smp.t) * (1 - smooth(0.8, 1.05, smp.t)) * (1 - smp.shelf);
+          x += cx * j; z += cz * j;
+          y += n2 * 0.35 * (1 - smp.shelf) * smooth(0.02, 0.1, smp.t);
+          recess = -n1 * 2.2;
         }
+        pos.push(x, y, z);
+        peakColour(pk, x, y, z, th, smp, c, recess);
+        col.push(c.r, c.g, c.b);
       }
-    });
-    // ladder on the back face, clear of both cables
-    const sgn = back.dot(out) >= 0 ? 1 : -1;
-    const lx = c.x + out.x * sgn * (DECK_HALF.along + 0.25), lz = c.z + out.z * sgn * (DECK_HALF.along + 0.25);
-    const foot = Math.max(0.1, sampleGrid(s, s.Ht, lx, lz, 0.3)) - 0.3;
-    for (const sc of [-0.24, 0.24]) {
-      batch.add(unitBox, towerMat, beamM(new THREE.Vector3(lx + side.x * sc, foot, lz + side.z * sc), new THREE.Vector3(lx + side.x * sc, DECK_H + 1.05, lz + side.z * sc), 0.05));
     }
-    for (let y = foot + 0.4; y < DECK_H; y += 0.3) batch.add(unitBox, towerMat, M(new THREE.Vector3(lx, y, lz), yawQ(yawOf(side)), new THREE.Vector3(0.48, 0.035, 0.035)));
-    const face = legs.filter((l) => l.sa === sgn);
-    for (const y of levels.slice(1)) {
-      const mid = face[0].at(y).add(face[1].at(y)).multiplyScalar(0.5);
-      batch.add(unitBox, towerMat, beamM(mid, new THREE.Vector3(lx, y, lz), 0.05));
+    const vid = (i: number, k: number) => 1 + (i % segs) * rings + k;
+    for (let i = 0; i < segs; i++) {
+      idx.push(0, vid(i + 1, 0), vid(i, 0));
+      for (let k = 0; k < rings - 1; k++) {
+        const a = vid(i, k), b = vid(i + 1, k), cc = vid(i, k + 1), d = vid(i + 1, k + 1);
+        idx.push(a, b, cc, b, d, cc);
+      }
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
   };
 
-  const gantryTops: THREE.Vector3[] = [];
-  const GT = CABLE_H + 0.95; // top beam height
-  posts.forEach(({ post, c, ring, out, side }, vi) => {
-    const dirs = neighbourDirs(post.index);
-    const back = dirs.reduce((s, d) => s.sub(d), new THREE.Vector3());
-    if (back.length() < 0.2) back.copy(out); else back.normalize();
-    const side2 = new THREE.Vector3(-back.z, 0, back.x);
-    const yaw = yawOf(out);
-    // Deck, centred on the post: along = outward axis, across = side axis.
-    batch.add(unitBox, deckMat, M(new THREE.Vector3(c.x, DECK_H - 0.15, c.z), yawQ(yaw), new THREE.Vector3(DECK_HALF.along * 2, 0.3, DECK_HALF.across * 2)));
-    if (post.kind === 'base') {
-      // Base's deck stands on stilts on the cliff shelf
-      for (const [a, s] of [[-1, -1], [-1, 1], [1, -1], [1, 1], [-1, 0], [1, 0]] as const) {
-        const sx = c.x + out.x * a * (DECK_HALF.along - 0.2) + side.x * s * (DECK_HALF.across - 0.2);
-        const sz = c.z + out.z * a * (DECK_HALF.along - 0.2) + side.z * s * (DECK_HALF.across - 0.2);
-        const len = DECK_H - 0.3 + 2.5;
-        batch.add(stiltGeo, stiltMat, M(new THREE.Vector3(sx, DECK_H - 0.3 - len / 2, sz), undefined, new THREE.Vector3(1, len, 1)));
+  /** A tapering, crooked tube of rock along a curve (the horn), capped at the tip, normals outward. */
+  const rockTube = (pk: Peak, curve: THREE.Curve<THREE.Vector3>, rad: (t: number) => number, segs: number, around: number, thin = 1, wide = 1.25) => {
+    const pos: number[] = [], col: number[] = [], idx: number[] = [];
+    const T = new THREE.Vector3(), U = new THREE.Vector3(), V2 = new THREE.Vector3(), p = new THREE.Vector3(), o = new THREE.Vector3();
+    const c = new THREE.Color();
+    for (let i = 0; i <= segs; i++) {
+      const t = i / segs;
+      curve.getPoint(t, p);
+      curve.getTangent(t, T);
+      U.crossVectors(T, pk.side2).normalize();
+      V2.crossVectors(U, T).normalize();
+      const r = rad(t) * (1 + 0.1 * Math.sin(t * 11 + pk.seed) + 0.08 * Math.sin(t * 23 + pk.seed * 2));
+      p.addScaledVector(U, 0.22 * r * Math.sin(t * 7 + pk.seed)).addScaledVector(V2, 0.18 * r * Math.sin(t * 5.3 - pk.seed));
+      for (let j = 0; j < around; j++) {
+        const a = (j / around) * TAU;
+        const nz = 1 + 0.55 * (vnoise(Math.cos(a) * 1.4 + t * 5 + pk.seed, Math.sin(a) * 1.4 + t * 2.3) - 0.5)
+          + 0.22 * (vnoise(t * 13 + j * 1.3, j * 0.8 - pk.seed) - 0.5);
+        o.copy(U).multiplyScalar(Math.cos(a) * r * nz * thin).addScaledVector(V2, Math.sin(a) * r * nz * wide);
+        const x = p.x + o.x, y = p.y + o.y, z = p.z + o.z;
+        pos.push(x, y, z);
+        rockColour(x, z, y, c).multiplyScalar(0.92 + 0.3 * (nz - 1) + 0.1 * (vnoise(x * 3.1 + y, z * 3.1 - y) - 0.5));
+        if (twin) c.multiplyScalar(0.86 + 0.18 * Math.abs(Math.sin(a * 4 + t * 2)));
+        // lit, lichened top; shadowed, damp underside
+        const up = o.y / Math.max(1e-6, o.length());
+        c.multiplyScalar(0.9 + 0.12 * up).lerp(Clichen, 0.2 * smooth(0.3, 0.9, up) * smooth(0.4, 0.75, vnoise(x * 1.7, y * 1.7 + z)));
+        col.push(c.r, c.g, c.b);
       }
-    } else buildTower(vi, back);
-    // Railings on every deck edge no cable crosses (Base stays open toward its terrace; a gap for the ladder).
-    const exits = new Set<string>();
-    for (const d of dirs) {
-      const a = d.dot(out), cc = d.dot(side);
-      if (DECK_HALF.along / Math.max(1e-6, Math.abs(a)) < DECK_HALF.across / Math.max(1e-6, Math.abs(cc))) exits.add(a > 0 ? '+o' : '-o');
-      else exits.add(cc > 0 ? '+s' : '-s');
     }
-    const backKey = back.dot(out) >= 0 ? '+o' : '-o';
-    const railEdges = [
-      { key: '+o', n: out, t: side, h: DECK_HALF.along, len: DECK_HALF.across },
-      { key: '-o', n: out.clone().negate(), t: side, h: DECK_HALF.along, len: DECK_HALF.across },
-      { key: '+s', n: side, t: out, h: DECK_HALF.across, len: DECK_HALF.along },
-      { key: '-s', n: side.clone().negate(), t: out, h: DECK_HALF.across, len: DECK_HALF.along },
-    ];
-    for (const e of railEdges) {
-      if (exits.has(e.key) || (post.kind === 'base' && e.key === backKey)) continue;
-      const ladder = post.kind !== 'base' && e.key === backKey;
-      const L = e.len - 0.12;
-      const at = (t: number, y: number) => new THREE.Vector3(c.x + e.n.x * (e.h - 0.08) + e.t.x * t, y, c.z + e.n.z * (e.h - 0.08) + e.t.z * t);
-      const nP = Math.ceil((2 * L) / 1.3);
-      for (let k = 0; k <= nP; k++) {
-        const t = -L + (2 * L * k) / nP;
-        if (ladder && Math.abs(t) < 0.5) continue;
-        batch.add(unitBox, towerMat, beamM(at(t, DECK_H), at(t, DECK_H + 1.05), 0.06));
-      }
-      const spans: [number, number][] = ladder ? [[-L, -0.5], [0.5, L]] : [[-L, L]];
-      for (const [t0, t1] of spans) for (const y of [DECK_H + 1.05, DECK_H + 0.55]) batch.add(unitBox, towerMat, beamM(at(t0, y), at(t1, y), 0.05));
+    for (let i = 0; i < segs; i++) for (let j = 0; j < around; j++) {
+      const a = i * around + j, b = i * around + ((j + 1) % around), cc = (i + 1) * around + j, d = (i + 1) * around + ((j + 1) % around);
+      idx.push(a, cc, b, b, cc, d);
     }
-    // Portal gantry entirely behind the ring (cables leave forward, so nothing steel crosses a span):
-    // two A-frame legs at the deck sides, a top beam people walk under, an arm and drop rod to the ring.
-    const plane = ring.clone().addScaledVector(back, 0.6);
-    for (const s of [-1, 1]) {
-      const top = plane.clone().addScaledVector(side2, s * 3.0).setY(GT);
-      const f1 = ring.clone().addScaledVector(side2, s * 3.0).setY(DECK_H);
-      const f2 = ring.clone().addScaledVector(back, 1.2).addScaledVector(side2, s * 3.0).setY(DECK_H);
-      batch.add(unitBox, steel, beamM(f1, top, 0.2));
-      batch.add(unitBox, steel, beamM(f2, top, 0.2));
-      batch.add(unitBox, darkSteel, M(f1.clone().lerp(f2, 0.5).setY(DECK_H + 0.04), yawQ(yawOf(back)), new THREE.Vector3(1.7, 0.08, 0.5)));
-    }
-    batch.add(unitBox, steel, beamM(plane.clone().addScaledVector(side2, -3.1).setY(GT), plane.clone().addScaledVector(side2, 3.1).setY(GT), 0.26));
-    batch.add(unitBox, darkSteel, beamM(plane.clone().setY(GT), ring.clone().setY(GT), 0.12));
-    batch.add(unitBox, darkSteel, beamM(ring.clone().setY(GT), ring.clone().setY(CABLE_H + 0.2), 0.08));
-    batch.add(ringGeo, darkSteel, M(ring.clone(), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)));
-    batch.add(wheelGeo, darkSteel, M(plane.clone().setY(GT + 0.42), yawQ(yawOf(side2))));
-    batch.add(unitBox, darkSteel, beamM(plane.clone().setY(GT), plane.clone().setY(GT + 1.0), 0.05));
-    pennants.setMatrixAt(vi, M(plane.clone().setY(GT + 0.85), yawQ(windYaw)));
-    gantryTops.push(plane.clone().setY(GT + 1.15));
-    if (post.kind === 'relay') {
-      const geo = own(new THREE.TorusGeometry(0.32, 0.06, 4, 4));
-      batch.add(geo, signMat, M(ring.clone().addScaledVector(side2, 3.0).addScaledVector(back, 0.5).setY(DECK_H + 2.2), yawQ(yawOf(side2))));
-    }
-  });
-  pennants.instanceMatrix.needsUpdate = true;
+    curve.getPoint(1, p);
+    curve.getTangent(1, T);
+    const tipI = pos.length / 3;
+    const tip = p.clone().addScaledVector(T, rad(1) * 0.6);
+    pos.push(tip.x, tip.y, tip.z);
+    rockColour(tip.x, tip.z, tip.y, c).multiplyScalar(0.85);
+    col.push(c.r, c.g, c.b);
+    for (let j = 0; j < around; j++) idx.push(segs * around + j, tipI, segs * around + ((j + 1) % around));
+    // make every face point away from the curve (flip once if the frame's handedness came out the other way)
+    const P0 = new THREE.Vector3(pos[0], pos[1], pos[2]), P1 = new THREE.Vector3(pos[around * 3], pos[around * 3 + 1], pos[around * 3 + 2]);
+    const P2 = new THREE.Vector3(pos[3], pos[4], pos[5]);
+    const n = new THREE.Vector3().subVectors(P1, P0).cross(new THREE.Vector3().subVectors(P2, P0));
+    curve.getPoint(0, p);
+    if (n.dot(P0.clone().sub(p)) < 0) for (let k = 0; k < idx.length; k += 3) { const tmp = idx[k + 1]; idx[k + 1] = idx[k + 2]; idx[k + 2] = tmp; }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return { g, tip };
+  };
 
-  // ---------------------------------------------------------- Base: terrace, lighthouse, hook, gate
-  batch.add(own(new THREE.CylinderGeometry(4.4, 4.6, 0.6, 28)), stoneMat, M(terraceC.clone().setY(DECK_H - 0.3)));
+  /** Cut stone steps on the path shelf, one every 0.32 m of height. */
+  const stepsGeometry = (pk: Peak) => {
+    const p = pk.path;
+    if (!p) return null;
+    const parts: THREE.BufferGeometry[] = [];
+    const rise = 0.32, drop = pk.top - p.yEnd;
+    const n = Math.floor(drop / rise);
+    const c = new THREE.Color();
+    for (let k = 1; k < n; k++) {
+      const yTop = pk.top - k * rise;
+      const th = p.aTop + p.sign * ((k - 0.5) / n) * p.span;
+      const rim = rimAt(pk, th), W = flankW(pk, th);
+      const rp = profileRho(pk, th, yTop, rim, W);
+      const x = pk.c.x + Math.cos(th) * rp, z = pk.c.z + Math.sin(th) * rp;
+      if (yTop > carveCap(x, z) - 0.1) continue;
+      const tread = (rp * p.span) / n;
+      const g = unitBox.clone();
+      g.deleteAttribute('uv');
+      const radial = new THREE.Vector3(Math.cos(th), 0, Math.sin(th));
+      const jit = 0.92 + 0.16 * hash2(x, z);
+      g.applyMatrix4(M(new THREE.Vector3(x, yTop - 0.3, z), yawQ(yawOf(radial)).multiply(new THREE.Quaternion().setFromAxisAngle(Y, (hash2(z, x) - 0.5) * 0.12)),
+        new THREE.Vector3(1.25 * jit, 0.6, tread * 1.08)));
+      rockColour(x, z, yTop, c).multiplyScalar(0.92 + 0.1 * hash2(x + 1, z)).lerp(tQ.copy(Csand).multiplyScalar(0.86), 0.2);
+      const cc: number[] = [];
+      for (let i = 0; i < g.attributes.position.count; i++) cc.push(c.r, c.g, c.b);
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3));
+      parts.push(g);
+    }
+    if (!parts.length) return null;
+    const merged = mergeGeometries(parts, false);
+    parts.forEach((g) => g.dispose());
+    return merged;
+  };
+
+  const hornTops: THREE.Vector3[] = [];
+  const ringQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  for (const pk of peaks) {
+    const flank = peakGeometry(pk);
+    batch.add(flank, peakMat, ident);
+    flank.dispose();
+    const steps = stepsGeometry(pk);
+    if (steps) { batch.add(steps, peakMat, ident); steps.dispose(); }
+    if (pk.vi < 0) continue;
+    // The anchor: a squat, weathered rock horn on the ledge just behind the ring, a little over head height, leaning
+    // in over its own foot. The face toward the ropes carries a bolted steel plate and an eye bolt through the ring.
+    const { back, side2 } = pk;
+    const ring = ringWorld(route, pk.vi);
+    const lean = (hash2(pk.seed, 3.1) - 0.5) * 0.3;
+    const at = (b: number, s: number, y: number) => new THREE.Vector3(ring.x + back.x * b + side2.x * s, y, ring.z + back.z * b + side2.z * s);
+    const D = pk.anchorD;
+    const rad = (t: number) => 0.26 + 0.6 * Math.pow(1 - t, 1.25);
+    const curve = new THREE.CubicBezierCurve3(at(D, 0, DECK_H - 0.45 - Math.max(0, D - 2.2) * 1.5), at(D - 0.04, lean * 0.4, DECK_H + 0.75),
+      at(D - 0.16, lean, DECK_H + 1.5), at(D - 0.26, lean * 0.8, DECK_H + 2.0 + 0.15 * hash2(pk.seed, 5.3)));
+    const { g: rockG, tip } = rockTube(pk, curve, rad, hi ? 12 : 7, hi ? 14 : 9, 0.78, 1.28);
+    batch.add(rockG, peakMat, ident);
+    rockG.dispose();
+    let cragTip: THREE.Vector3 | null = null;
+    if (pk.crag) {
+      // the summit crag: a craggy knoll fused into the flank off the ledge, leaning a little out to sea
+      const cr = pk.crag, dir = new THREE.Vector3(Math.cos(cr.th), 0, Math.sin(cr.th));
+      const bx = pk.c.clone().addScaledVector(dir, cr.d);
+      const spire = new THREE.CubicBezierCurve3(bx.clone().setY(-1.5), bx.clone().addScaledVector(dir, 0.6).setY(cr.h * 0.45),
+        bx.clone().addScaledVector(dir, 1.1).setY(cr.h * 0.8), bx.clone().addScaledVector(dir, 1.9).setY(cr.h));
+      const { g, tip: ct } = rockTube(pk, spire, (t) => 0.45 + 4.1 * Math.pow(1 - t, 1.35), hi ? 18 : 10, hi ? 16 : 10);
+      cragTip = ct;
+      batch.add(g, peakMat, ident);
+      g.dispose();
+      // a lower sister spire on the seaward shoulder
+      // ...on whichever side keeps it furthest from the ropes
+      const cablesAt = neighbourDirs(route.posts[pk.vi].index);
+      const offFor = (sg: number) => new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(sg * 2.6);
+      const clearOf = (sg: number) => {
+        const q = dir.clone().multiplyScalar(cr.d + 2.4).add(offFor(sg)).normalize();
+        return Math.min(...cablesAt.map((d) => Math.acos(THREE.MathUtils.clamp(d.dot(q), -1, 1))));
+      };
+      const off = offFor(clearOf(1) >= clearOf(-1) ? 1 : -1);
+      const b2 = bx.clone().addScaledVector(dir, 2.4).add(off);
+      const h2 = cr.h * 0.66;
+      const sis = new THREE.CubicBezierCurve3(b2.clone().setY(-1.5), b2.clone().addScaledVector(dir, 0.4).setY(h2 * 0.5), b2.clone().addScaledVector(dir, 0.9).add(off.clone().multiplyScalar(0.15)).setY(h2 * 0.85), b2.clone().addScaledVector(dir, 1.3).add(off.clone().multiplyScalar(0.25)).setY(h2));
+      const { g: g2 } = rockTube({ ...pk, seed: pk.seed + 5 }, sis, (t) => 0.35 + 2.9 * Math.pow(1 - t, 1.3), hi ? 14 : 8, hi ? 12 : 8);
+      batch.add(g2, peakMat, ident);
+      g2.dispose();
+    }
+    // the finale beacons burn on the summit crag where there is one, else on the anchor rock
+    hornTops[pk.vi] = cragTip ? cragTip.clone().add(new THREE.Vector3(0, 0.45, 0)) : tip.clone().add(new THREE.Vector3(0, 0.3, 0));
+    // Steel at the joint: a plate bolted to the rock's face at ring height, an eye bolt (or, where the rock stands
+    // back at the ledge edge, a short steel tie above head height) out to the anchor ring.
+    let lo = 0, hiT = 1;
+    for (let i = 0; i < 24; i++) { const m = (lo + hiT) / 2; if (curve.getPoint(m).y < CABLE_H) lo = m; else hiT = m; }
+    const tq = (lo + hiT) / 2, qc = curve.getPoint(tq);
+    const face = qc.clone().addScaledVector(back, -rad(tq) * 0.78 * 0.88).setY(CABLE_H);
+    const toRing = back.clone().negate();
+    const plateQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), toRing);
+    batch.add(unitBox, darkSteel, M(face, plateQ, new THREE.Vector3(0.34, 0.34, 0.1)));
+    for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      batch.add(unitBox, darkSteel, M(face.clone().addScaledVector(toRing, 0.06).addScaledVector(side2, u * 0.12).add(new THREE.Vector3(0, v * 0.12, 0)), plateQ, new THREE.Vector3(0.06, 0.06, 0.05)));
+    }
+    batch.add(unitBox, darkSteel, beamM(face.clone().addScaledVector(toRing, 0.04), ring.clone().addScaledVector(back, 0.2), 0.065));
+    batch.add(ringGeo, darkSteel, M(ring.clone(), ringQ));
+    if (pk.kind === 'relay') {
+      // the relay mark, bolted to the side of the anchor rock
+      const q = curve.getPoint(0.45), r = rad(0.45) * 1.28 + 0.05;
+      batch.add(own(new THREE.TorusGeometry(0.22, 0.045, 4, 4)), signMat, M(q.clone().addScaledVector(side2, r), yawQ(yawOf(side2))));
+    }
+  }
+
+  // ---------------------------------------------------------- Base: lighthouse, hook, gate
   const lhC = new THREE.Vector3(baseIsle.lx, baseIsle.hL - 0.3, baseIsle.lz);
   const lhH = 15;
   {
@@ -1247,38 +1557,79 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
   batch.add(own(new THREE.SphereGeometry(1.35, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)), redMat, M(lhC.clone().setY(lanternY + 1.1)));
   const beamPivot = new THREE.Group();
   beamPivot.position.copy(lhC).setY(lanternY);
-  const beamMat = own(new THREE.MeshBasicMaterial({ color: '#ffe7a8', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  const beamGeo = own(new THREE.ConeGeometry(7, 70, 20, 1, true));
-  beamGeo.translate(0, -35, 0);
+  // The lamp's sweep: a soft additive shaft that fades along its length and toward its edges, so it reads as light
+  // in the evening air, never as a solid wedge (front faces only: a camera inside it sees nothing).
+  const beamMat = own(new THREE.ShaderMaterial({
+    uniforms: { uOpacity: { value: 0 }, uColor: { value: new THREE.Color('#ffe7a8') } },
+    vertexShader: /* glsl */ `
+      varying float vAlong;
+      varying vec3 vN;
+      varying vec3 vView;
+      void main() {
+        vAlong = clamp(-position.y / 60.0, 0.0, 1.0);
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vN = normalize(normalMatrix * normal);
+        vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform float uOpacity;
+      uniform vec3 uColor;
+      varying float vAlong;
+      varying vec3 vN;
+      varying vec3 vView;
+      void main() {
+        float facing = abs(dot(normalize(vN), normalize(vView)));
+        float a = uOpacity * pow(1.0 - vAlong, 1.8) * smoothstep(0.05, 0.7, facing) * smoothstep(0.0, 0.05, vAlong);
+        if (a < 0.002) discard;
+        gl_FragColor = vec4(uColor * a, 1.0);
+      }`,
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false,
+  }));
+  const beamGeo = own(new THREE.ConeGeometry(5, 60, 24, 6, true));
+  beamGeo.translate(0, -30, 0);
   for (const s of [1, -1]) {
     const b = new THREE.Mesh(beamGeo, beamMat);
     b.rotation.z = (s * Math.PI) / 2;
+    b.raycast = () => {}; // light, not scenery: camera view checks look straight through it
     beamPivot.add(b);
   }
   beamPivot.visible = false;
   group.add(beamPivot);
   batch.add(unitBox, stiltMat, M(hookPos.clone().setY(DECK_H + 1.15).addScaledVector(base.out, 0.12), undefined, new THREE.Vector3(0.16, 2.3, 0.16)));
   batch.add(own(new THREE.TorusGeometry(0.1, 0.025, 6, 12, Math.PI * 1.4)), darkSteel, M(hookPos.clone(), yawQ(yawOf(base.out))));
-  // Gate on the Base deck across the arrival path of the final span.
-  const lastEdge = route.edges[route.edges.length - 1];
-  const dirIn = posts[lastEdge.from].c.clone().sub(base.c).setY(0).normalize();
-  const perpIn = new THREE.Vector3(-dirIn.z, 0, dirIn.x);
-  const gateHinge = base.c.clone().addScaledVector(dirIn, 2.2).addScaledVector(perpIn, 1.6).setY(DECK_H);
+  // Gate across the walk from the joint ledge to the terrace, behind the rescuer and off the deck, hinged on the side
+  // furthest from the ropes, the firing spot and the anchor rock. It shuts when the tide takes the Base.
+  let gateHinge = base.c.clone(), gateBest = -Infinity, gateSg = 1;
+  for (const sg of [1, -1]) {
+    const h = base.c.clone().addScaledVector(base.out, 3.3).addScaledVector(base.side, sg * 2.0);
+    let d = Infinity;
+    route.edges.forEach((e, ei) => { if (e.from === 0 || e.to === 0) d = Math.min(d, segDist(h.x, h.z, cables[ei].seg)); });
+    const e0 = route.edges.find((e) => e.from === 0);
+    if (e0) {
+      const dir = posts[e0.to].c.clone().sub(base.c).setY(0).normalize();
+      d = Math.min(d, base.c.clone().addScaledVector(dir, -1.1).addScaledVector(new THREE.Vector3(-dir.z, 0, dir.x), 0.75).setY(0).distanceTo(h.clone().setY(0)) + 0.5);
+    }
+    d = Math.min(d, Math.hypot(h.x - (base.c.x + peaks[0].back.x * peaks[0].anchorD), h.z - (base.c.z + peaks[0].back.z * peaks[0].anchorD)));
+    if (d > gateBest) { gateBest = d; gateHinge = h.setY(DECK_H); gateSg = sg; }
+  }
   batch.add(unitBox, white, M(gateHinge.clone().setY(DECK_H + 0.65), undefined, new THREE.Vector3(0.2, 1.3, 0.2)));
   const gateArm = new THREE.Group();
   gateArm.position.copy(gateHinge).setY(DECK_H + 1.2);
-  gateArm.rotation.y = Math.atan2(perpIn.z, -perpIn.x); // local +x points across the path
+  gateArm.rotation.y = yawOf(base.side.clone().multiplyScalar(-gateSg)); // local +x points across the walk
   const armPivot = new THREE.Group();
   gateArm.add(armPivot);
   for (let i = 0; i < 6; i++) {
-    const seg = new THREE.Mesh(unitBox, i % 2 ? white : redMat);
+    const seg = new THREE.Mesh(unitBox, i % 2 ? stiltMat : darkSteel); // a plain timber boom with steel bands, no stripes
     seg.scale.set(0.55, 0.12, 0.08);
     seg.position.set(0.3 + i * 0.55, 0, 0);
     armPivot.add(seg);
   }
   group.add(gateArm);
   let gateShut = 0;
-  const applyGate = () => { armPivot.rotation.z = (1 - gateShut) * (Math.PI / 2 - 0.08); };
+  // open, the boom lies swung back flat along the ledge edge (never stands up as a pole); shut, it bars the walk
+  const gateOpenYaw = Math.atan2(Math.sin(yawOf(base.out.clone().negate()) - gateArm.rotation.y), Math.cos(yawOf(base.out.clone().negate()) - gateArm.rotation.y));
+  const applyGate = () => { armPivot.rotation.y = (1 - gateShut) * gateOpenYaw; };
   applyGate();
 
   // ---------------------------------------------------------- beacons for the finale (a triangle of three lights)
@@ -1291,7 +1642,7 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       const area = Math.abs(a.x * b.z - a.z * b.x);
       if (area > bestA) { bestA = area; best = [i, j]; }
     }
-    const pts = [new THREE.Vector3(lhC.x, lanternY, lhC.z), gantryTops[best[0]], gantryTops[best[1]]];
+    const pts = [new THREE.Vector3(lhC.x, lanternY, lhC.z), hornTops[best[0]], hornTops[best[1]]];
     const lampGeo = own(new THREE.SphereGeometry(0.22, 10, 8));
     for (let k = 0; k < 3; k++) {
       if (k > 0) {
@@ -1303,6 +1654,8 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       sp.position.copy(pts[k]);
       sp.scale.setScalar(k === 0 ? 12 : 7);
       sp.visible = false;
+      // a glow, not scenery: raycasts ignore visibility, so a hidden 7 m quad would block every camera view check
+      sp.raycast = () => {};
       group.add(sp);
       beaconSprites.push(sp);
     }
@@ -1337,14 +1690,9 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
   }
 
   batch.build(group, (m) => hi && m !== stoneMat && m !== darkMat, (g) => own(g));
-  for (const [root, fb] of footings) fb.build(root, () => false, (g) => own(g));
 
   // ---------------------------------------------------------- clearance check (rider feet vs ground, palms vs cables)
-  const groundAt = (x: number, z: number) => {
-    let h = -5;
-    for (const s of isles) h = Math.max(h, sampleGrid(s, s.Ht, x, z, -5));
-    return h;
-  };
+  const groundAt = (x: number, z: number) => Math.max(islandGround(x, z), peakGround(x, z));
   const onDeck = (p: THREE.Vector3, v: number) => {
     const { c, out, side } = posts[v];
     const dx = p.x - c.x, dz = p.z - c.z;
@@ -1373,13 +1721,25 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       const u = dx * s.ox + dz * s.oz, v = -dx * s.oz + dz * s.ox;
       minU = Math.min(minU, u); maxU = Math.max(maxU, u); minV = Math.min(minV, v); maxV = Math.max(maxV, v);
     }
-    let channel = Infinity;
-    const others = [...routeCoast.filter((_, j) => j !== i).flat(), ...coastPoints(bar, 1)];
-    for (const [ax, az] of routeCoast[i]) for (const [bx, bz] of others) channel = Math.min(channel, Math.hypot(ax - bx, az - bz));
-    if (channel < 10 - CELL * 1.5) console.warn(`[islands] island at vertex ${s.vertex}: channel only ${channel.toFixed(1)} m`);
+    let channel = Infinity, isleGap = Infinity;
+    const others = routeCoast.filter((_, j) => j !== i).flat(), barCoast = coastPoints(bar, 1);
+    for (const [ax, az] of routeCoast[i]) {
+      for (const [bx, bz] of others) isleGap = Math.min(isleGap, Math.hypot(ax - bx, az - bz));
+      for (const [bx, bz] of barCoast) channel = Math.min(channel, Math.hypot(ax - bx, az - bz));
+    }
+    channel = Math.min(channel, isleGap);
+    // (the wave-covered sandbar sits close to pickup 0's island on purpose; only island-to-island gaps must be wide)
+    if (isleGap < 2 * SEP - CELL * 1.5) console.warn(`[islands] island at vertex ${s.vertex}: channel only ${isleGap.toFixed(1)} m`);
     return { vertex: s.vertex, kind: s.kind, along: Math.round(maxU - minU), across: Math.round(maxV - minV), area: Math.round(land * CELL * CELL), channel: Math.round(channel * 10) / 10 };
   });
   group.userData.footprints = footprints;
+  const landRect = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };
+  for (const s of isles) for (let j = 0; j < s.nz; j++) for (let k = 0; k < s.nx; k++) {
+    if (s.F[j * s.nx + k] >= 0) continue;
+    const x = s.gx0 + k * CELL, z = s.gz0 + j * CELL;
+    landRect.minX = Math.min(landRect.minX, x); landRect.maxX = Math.max(landRect.maxX, x);
+    landRect.minZ = Math.min(landRect.minZ, z); landRect.maxZ = Math.max(landRect.maxZ, z);
+  }
 
   // ---------------------------------------------------------- shore map: R = smooth proximity to land, G = reef, B = coral
   let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
@@ -1400,22 +1760,47 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       if (sampleGrid(s, s.F, x0 + (i + 0.5) * px, z0 + (j + 0.5) * px, 9) < 0) landMask[j * N + i] = 1;
     }
   }
+  // the rock peaks rise from the shallows: their feet count as land for the shallow water and the foam
+  for (const pk of peaks) {
+    const [i0, i1] = cellRange(pk.c.x - pk.footR, pk.c.x + pk.footR, x0), [j0, j1] = cellRange(pk.c.z - pk.footR, pk.c.z + pk.footR, z0);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const dx = x0 + (i + 0.5) * px - pk.c.x, dz = z0 + (j + 0.5) * px - pk.c.z, rho = Math.hypot(dx, dz);
+      if (rho < pk.footR && peakAt(pk, rho, Math.atan2(dz, dx)).h > 0.05) landMask[j * N + i] = 1;
+    }
+  }
   const d2 = distanceTransform(landMask, N);
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = N;
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   const img = ctx.createImageData(N, N);
+  // Every island keeps its own fringing reef; between islands the sea floor drops away into deep blue channels (the
+  // reef never reaches within 10 m of the midline between two islands, so no shallow flat ever joins them).
+  const midlineGap = (x: number, z: number) => {
+    let d1 = Infinity, d2b = Infinity;
+    for (const s of routeIsles) {
+      const d = segDist(x, z, s.skel);
+      if (d < d1) { d2b = d1; d1 = d; } else if (d < d2b) d2b = d;
+    }
+    return (d2b - d1) / 2;
+  };
   for (let j = 0; j < N; j++) {
     const z = z0 + (j + 0.5) * px;
     for (let i = 0; i < N; i++) {
       const k = j * N + i, x = x0 + (i + 0.5) * px;
       const dm = Math.max(0, Math.sqrt(d2[k]) * px - px * 0.5);
-      // the shallow reef platform: the lagoon inside the route plus a wide reef flat round every island
-      const sd = inPoly(x, z) ? polyDist(x, z) : -polyDist(x, z);
-      const reefSd = Math.max(sd + 14, 34 - dm) + (fbm(x * 0.025 + 3.7, z * 0.025, 3) - 0.44) * 16 + (vnoise(x * 0.09, z * 0.09) - 0.5) * 4;
-      const inside = 0.64 + 0.33 * Math.exp(-dm / 15);
-      const outside = 0.34 * Math.exp(-Math.max(0, -reefSd) / 9);
-      const r = landMask[k] ? 1 : outside + (inside - outside) * smooth(-2.5, 2.5, reefSd);
+      let r = 1, reefSd = -40;
+      if (landMask[k]) reefSd = Math.min(13, midlineGap(x, z) - 10);
+      else {
+        if (dm < 40) {
+          const fringe = 13 + (fbm(x * 0.025 + 3.7, z * 0.025, 3) - 0.44) * 14 + (vnoise(x * 0.09, z * 0.09) - 0.5) * 4;
+          reefSd = Math.min(fringe - dm, midlineGap(x, z) - 10);
+        }
+        // the reef flat is turquoise; off it the bottom falls away: a narrow clear rim along the beach, then deep water
+        const inside = 0.64 + 0.33 * Math.exp(-dm / 15);
+        const rim = (0.64 + 0.33 * Math.exp(-dm / 15)) * Math.exp(-Math.max(0, dm - 2.5) / 5.5);
+        const outside = 0.3 * Math.exp(-Math.max(0, -reefSd) / 6);
+        r = Math.max(rim, outside + (inside - outside) * smooth(-2.5, 2.5, reefSd));
+      }
       img.data[k * 4] = Math.round(r * 255);
       img.data[k * 4 + 1] = Math.round(smooth(-10, 10, reefSd) * 255);
       img.data[k * 4 + 2] = 0;
@@ -1473,7 +1858,7 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
   const white1 = new THREE.Color(1, 1, 1);
 
   const api: IslandWorld = {
-    group, shoreMap, shoreRect,
+    group, shoreMap, shoreRect, landRect,
     setFlood(per, tideLevel) {
       const f0 = per[0] ?? 0;
       for (const s of sinking) {
@@ -1508,8 +1893,8 @@ export function buildIslands(route: Route, theme: Theme, tier: 'high' | 'low'): 
       wind.uTime.value = time;
       beamPivot.rotation.y = time * 0.7;
       const evening = smooth(0.55, 1.15, day);
-      beamMat.opacity = evening * 0.3;
-      beamPivot.visible = beamMat.opacity > 0.005;
+      beamMat.uniforms.uOpacity.value = evening * 0.16;
+      beamPivot.visible = evening > 0.02;
       lampMat.emissiveIntensity = 0.6 + evening * 1.6 + beacons * 1.2;
       if (cups) cups.rotation.y = time * 5.5;
       beaconSprites.forEach((sp, k) => {

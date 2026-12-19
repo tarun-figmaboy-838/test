@@ -1,29 +1,34 @@
 {
   "root": "dist",
-  "generated": "2026-12-19T13:21:29.127Z",
+  "generated": "2026-12-19T15:02:29.530Z",
   "total": {
-    "bytes": 6593575,
-    "transfer": 5053077
+    "bytes": 15107237,
+    "transfer": 12570641
   },
   "web": {
-    "bytes": 3448689,
-    "transfer": 2703742
+    "bytes": 8092235,
+    "transfer": 7309863
   },
   "byExt": {
     ".js": {
       "files": 5,
-      "bytes": 4136863,
-      "transfer": 2627376
+      "bytes": 8059901,
+      "transfer": 5556313
     },
-    ".png": {
+    ".webp": {
       "files": 16,
-      "bytes": 2358132,
-      "transfer": 2358132
+      "bytes": 5260708,
+      "transfer": 5260708
+    },
+    ".m4a": {
+      "files": 79,
+      "bytes": 1685101,
+      "transfer": 1685101
     },
     ".css": {
       "files": 1,
-      "bytes": 23276,
-      "transfer": 5817
+      "bytes": 24062,
+      "transfer": 5968
     },
     ".woff2": {
       "files": 3,
@@ -32,8 +37,8 @@
     },
     ".json": {
       "files": 1,
-      "bytes": 8848,
-      "transfer": 3133
+      "bytes": 11009,
+      "transfer": 3932
     },
     ".txt": {
       "files": 2,
@@ -65,116 +70,302 @@
     {
       "file": "js/data/crew-sprites.js",
       "ext": ".js",
-      "bytes": 3144886,
-      "transfer": 2349335
+      "bytes": 7015002,
+      "transfer": 5260778
     },
     {
       "file": "js/game.js",
       "ext": ".js",
-      "bytes": 973014,
-      "transfer": 270984
+      "bytes": 1016818,
+      "transfer": 285074
     },
     {
-      "file": "assets/images/sprites/op.png",
-      "ext": ".png",
-      "bytes": 159260,
-      "transfer": 159260
+      "file": "assets/images/sprites/Rio.webp",
+      "ext": ".webp",
+      "bytes": 356150,
+      "transfer": 356150
     },
     {
-      "file": "assets/images/sprites/Uma.png",
-      "ext": ".png",
-      "bytes": 150898,
-      "transfer": 150898
+      "file": "assets/images/sprites/Zia.webp",
+      "ext": ".webp",
+      "bytes": 348114,
+      "transfer": 348114
     },
     {
-      "file": "assets/images/sprites/Bea.png",
-      "ext": ".png",
-      "bytes": 150629,
-      "transfer": 150629
+      "file": "assets/images/sprites/Leo.webp",
+      "ext": ".webp",
+      "bytes": 340372,
+      "transfer": 340372
     },
     {
-      "file": "assets/images/sprites/Ana.png",
-      "ext": ".png",
-      "bytes": 150089,
-      "transfer": 150089
+      "file": "assets/images/sprites/Uma.webp",
+      "ext": ".webp",
+      "bytes": 339914,
+      "transfer": 339914
     },
     {
-      "file": "assets/images/sprites/Ira.png",
-      "ext": ".png",
-      "bytes": 149274,
-      "transfer": 149274
+      "file": "assets/images/sprites/Bea.webp",
+      "ext": ".webp",
+      "bytes": 336772,
+      "transfer": 336772
     },
     {
-      "file": "assets/images/sprites/Tej.png",
-      "ext": ".png",
-      "bytes": 149011,
-      "transfer": 149011
+      "file": "assets/images/sprites/Avi.webp",
+      "ext": ".webp",
+      "bytes": 335266,
+      "transfer": 335266
     },
     {
-      "file": "assets/images/sprites/Jay.png",
-      "ext": ".png",
-      "bytes": 148345,
-      "transfer": 148345
+      "file": "assets/images/sprites/Ana.webp",
+      "ext": ".webp",
+      "bytes": 333784,
+      "transfer": 333784
     },
     {
-      "file": "assets/images/sprites/Kai.png",
-      "ext": ".png",
-      "bytes": 147702,
-      "transfer": 147702
+      "file": "assets/images/sprites/Max.webp",
+      "ext": ".webp",
+      "bytes": 328370,
+      "transfer": 328370
     },
     {
-      "file": "assets/images/sprites/Avi.png",
-      "ext": ".png",
-      "bytes": 146980,
-      "transfer": 146980
+      "file": "assets/images/sprites/Jay.webp",
+      "ext": ".webp",
+      "bytes": 327874,
+      "transfer": 327874
     },
     {
-      "file": "assets/images/sprites/Max.png",
-      "ext": ".png",
-      "bytes": 145700,
-      "transfer": 145700
+      "file": "assets/images/sprites/Tej.webp",
+      "ext": ".webp",
+      "bytes": 324642,
+      "transfer": 324642
     },
     {
-      "file": "assets/images/sprites/Rio.png",
-      "ext": ".png",
-      "bytes": 145291,
-      "transfer": 145291
+      "file": "assets/images/sprites/Kai.webp",
+      "ext": ".webp",
+      "bytes": 324074,
+      "transfer": 324074
     },
     {
-      "file": "assets/images/sprites/Ash.png",
-      "ext": ".png",
-      "bytes": 144736,
-      "transfer": 144736
+      "file": "assets/images/sprites/op.webp",
+      "ext": ".webp",
+      "bytes": 322376,
+      "transfer": 322376
     },
     {
-      "file": "assets/images/sprites/Leo.png",
-      "ext": ".png",
-      "bytes": 144338,
-      "transfer": 144338
+      "file": "assets/images/sprites/Ash.webp",
+      "ext": ".webp",
+      "bytes": 316168,
+      "transfer": 316168
     },
     {
-      "file": "assets/images/sprites/Mia.png",
-      "ext": ".png",
-      "bytes": 142921,
-      "transfer": 142921
+      "file": "assets/images/sprites/Ira.webp",
+      "ext": ".webp",
+      "bytes": 314320,
+      "transfer": 314320
     },
     {
-      "file": "assets/images/sprites/Zia.png",
-      "ext": ".png",
-      "bytes": 142776,
-      "transfer": 142776
+      "file": "assets/images/sprites/Mia.webp",
+      "ext": ".webp",
+      "bytes": 313896,
+      "transfer": 313896
     },
     {
-      "file": "assets/images/sprites/Nia.png",
-      "ext": ".png",
-      "bytes": 140182,
-      "transfer": 140182
+      "file": "assets/images/sprites/Nia.webp",
+      "ext": ".webp",
+      "bytes": 298616,
+      "transfer": 298616
+    },
+    {
+      "file": "assets/VO/en/voBriefWho.m4a",
+      "ext": ".m4a",
+      "bytes": 39358,
+      "transfer": 39358
+    },
+    {
+      "file": "assets/VO/en/voFlyIn.m4a",
+      "ext": ".m4a",
+      "bytes": 37356,
+      "transfer": 37356
+    },
+    {
+      "file": "assets/VO/en/practiceLeft.m4a",
+      "ext": ".m4a",
+      "bytes": 36380,
+      "transfer": 36380
+    },
+    {
+      "file": "assets/VO/en/voFlyReply.m4a",
+      "ext": ".m4a",
+      "bytes": 34534,
+      "transfer": 34534
+    },
+    {
+      "file": "assets/VO/en/s08PalmCue.m4a",
+      "ext": ".m4a",
+      "bytes": 31618,
+      "transfer": 31618
+    },
+    {
+      "file": "assets/VO/en/hintOneEdge.m4a",
+      "ext": ".m4a",
+      "bytes": 30608,
+      "transfer": 30608
+    },
+    {
+      "file": "assets/VO/en/voSurvey.m4a",
+      "ext": ".m4a",
+      "bytes": 30288,
+      "transfer": 30288
+    },
+    {
+      "file": "assets/VO/en/voRecap.m4a",
+      "ext": ".m4a",
+      "bytes": 29874,
+      "transfer": 29874
+    },
+    {
+      "file": "assets/VO/en/s18TwinLine.m4a",
+      "ext": ".m4a",
+      "bytes": 27496,
+      "transfer": 27496
+    },
+    {
+      "file": "assets/VO/en/voLastLeg.m4a",
+      "ext": ".m4a",
+      "bytes": 27156,
+      "transfer": 27156
+    },
+    {
+      "file": "assets/VO/en/voTideLost.m4a",
+      "ext": ".m4a",
+      "bytes": 26788,
+      "transfer": 26788
+    },
+    {
+      "file": "assets/VO/en/briefRelay.m4a",
+      "ext": ".m4a",
+      "bytes": 26667,
+      "transfer": 26667
+    },
+    {
+      "file": "assets/VO/en/s09KiteGoal.m4a",
+      "ext": ".m4a",
+      "bytes": 26328,
+      "transfer": 26328
+    },
+    {
+      "file": "assets/VO/en/traceNote.m4a",
+      "ext": ".m4a",
+      "bytes": 26117,
+      "transfer": 26117
+    },
+    {
+      "file": "assets/VO/en/s08KiteCue.m4a",
+      "ext": ".m4a",
+      "bytes": 25950,
+      "transfer": 25950
+    },
+    {
+      "file": "assets/VO/en/s09TwinGoal.m4a",
+      "ext": ".m4a",
+      "bytes": 25827,
+      "transfer": 25827
+    },
+    {
+      "file": "assets/VO/en/hintOneEdgeShort.m4a",
+      "ext": ".m4a",
+      "bytes": 25750,
+      "transfer": 25750
+    },
+    {
+      "file": "assets/VO/en/hintKite70.m4a",
+      "ext": ".m4a",
+      "bytes": 25749,
+      "transfer": 25749
+    },
+    {
+      "file": "assets/VO/en/s09PalmGoal.m4a",
+      "ext": ".m4a",
+      "bytes": 25564,
+      "transfer": 25564
+    },
+    {
+      "file": "assets/VO/en/s08TwinCue.m4a",
+      "ext": ".m4a",
+      "bytes": 25526,
+      "transfer": 25526
+    },
+    {
+      "file": "assets/VO/en/voNextKite.m4a",
+      "ext": ".m4a",
+      "bytes": 25284,
+      "transfer": 25284
+    },
+    {
+      "file": "assets/VO/en/voNextTwin.m4a",
+      "ext": ".m4a",
+      "bytes": 25276,
+      "transfer": 25276
+    },
+    {
+      "file": "assets/VO/en/practiceNeed.m4a",
+      "ext": ".m4a",
+      "bytes": 25269,
+      "transfer": 25269
+    },
+    {
+      "file": "assets/VO/en/voFireFirst.m4a",
+      "ext": ".m4a",
+      "bytes": 25157,
+      "transfer": 25157
+    },
+    {
+      "file": "assets/VO/en/practiceGuide.m4a",
+      "ext": ".m4a",
+      "bytes": 24844,
+      "transfer": 24844
+    },
+    {
+      "file": "assets/VO/en/voEmpty.m4a",
+      "ext": ".m4a",
+      "bytes": 24357,
+      "transfer": 24357
+    },
+    {
+      "file": "assets/VO/en/voSlack.m4a",
+      "ext": ".m4a",
+      "bytes": 24334,
+      "transfer": 24334
     },
     {
       "file": "css/game.css",
       "ext": ".css",
-      "bytes": 23276,
-      "transfer": 5817
+      "bytes": 24062,
+      "transfer": 5968
+    },
+    {
+      "file": "assets/VO/en/voPlanHow.m4a",
+      "ext": ".m4a",
+      "bytes": 23861,
+      "transfer": 23861
+    },
+    {
+      "file": "assets/VO/en/hintLong.m4a",
+      "ext": ".m4a",
+      "bytes": 23671,
+      "transfer": 23671
+    },
+    {
+      "file": "assets/VO/en/voTide.m4a",
+      "ext": ".m4a",
+      "bytes": 23379,
+      "transfer": 23379
+    },
+    {
+      "file": "assets/VO/en/voCanopies.m4a",
+      "ext": ".m4a",
+      "bytes": 22870,
+      "transfer": 22870
     },
     {
       "file": "assets/fonts/barlow-condensed-latin-800-normal.woff2",
@@ -183,10 +374,262 @@
       "transfer": 22464
     },
     {
+      "file": "assets/VO/en/voBrief.m4a",
+      "ext": ".m4a",
+      "bytes": 22454,
+      "transfer": 22454
+    },
+    {
+      "file": "assets/VO/en/voOnMyWay.m4a",
+      "ext": ".m4a",
+      "bytes": 22210,
+      "transfer": 22210
+    },
+    {
+      "file": "assets/VO/en/voGateLost.m4a",
+      "ext": ".m4a",
+      "bytes": 21571,
+      "transfer": 21571
+    },
+    {
+      "file": "assets/VO/en/hintShort.m4a",
+      "ext": ".m4a",
+      "bytes": 21254,
+      "transfer": 21254
+    },
+    {
+      "file": "assets/VO/en/voAllOut.m4a",
+      "ext": ".m4a",
+      "bytes": 20836,
+      "transfer": 20836
+    },
+    {
+      "file": "assets/VO/en/joinLeo.m4a",
+      "ext": ".m4a",
+      "bytes": 20625,
+      "transfer": 20625
+    },
+    {
+      "file": "assets/VO/en/voShort.m4a",
+      "ext": ".m4a",
+      "bytes": 19862,
+      "transfer": 19862
+    },
+    {
+      "file": "assets/VO/en/hintPalm49.m4a",
+      "ext": ".m4a",
+      "bytes": 19726,
+      "transfer": 19726
+    },
+    {
+      "file": "assets/VO/en/voFinaleThanks.m4a",
+      "ext": ".m4a",
+      "bytes": 19420,
+      "transfer": 19420
+    },
+    {
+      "file": "assets/VO/en/joinNia.m4a",
+      "ext": ".m4a",
+      "bytes": 19284,
+      "transfer": 19284
+    },
+    {
+      "file": "assets/VO/en/planQuestion.m4a",
+      "ext": ".m4a",
+      "bytes": 19265,
+      "transfer": 19265
+    },
+    {
+      "file": "assets/VO/en/voSurveyReady.m4a",
+      "ext": ".m4a",
+      "bytes": 19261,
+      "transfer": 19261
+    },
+    {
+      "file": "assets/VO/en/practiceTap.m4a",
+      "ext": ".m4a",
+      "bytes": 19216,
+      "transfer": 19216
+    },
+    {
+      "file": "assets/VO/en/voHome.m4a",
+      "ext": ".m4a",
+      "bytes": 19088,
+      "transfer": 19088
+    },
+    {
+      "file": "assets/VO/en/hintTwin71.m4a",
+      "ext": ".m4a",
+      "bytes": 18979,
+      "transfer": 18979
+    },
+    {
+      "file": "assets/VO/en/practiceFire.m4a",
+      "ext": ".m4a",
+      "bytes": 18613,
+      "transfer": 18613
+    },
+    {
+      "file": "assets/VO/en/joinUma.m4a",
+      "ext": ".m4a",
+      "bytes": 18445,
+      "transfer": 18445
+    },
+    {
+      "file": "assets/VO/en/hintKite57.m4a",
+      "ext": ".m4a",
+      "bytes": 18323,
+      "transfer": 18323
+    },
+    {
+      "file": "assets/VO/en/s17KiteLine.m4a",
+      "ext": ".m4a",
+      "bytes": 18156,
+      "transfer": 18156
+    },
+    {
+      "file": "assets/VO/en/joinAsh.m4a",
+      "ext": ".m4a",
+      "bytes": 18149,
+      "transfer": 18149
+    },
+    {
+      "file": "assets/VO/en/hintTwin69.m4a",
+      "ext": ".m4a",
+      "bytes": 18103,
+      "transfer": 18103
+    },
+    {
+      "file": "assets/VO/en/voRising.m4a",
+      "ext": ".m4a",
+      "bytes": 18011,
+      "transfer": 18011
+    },
+    {
+      "file": "assets/VO/en/finaleLine.m4a",
+      "ext": ".m4a",
+      "bytes": 17553,
+      "transfer": 17553
+    },
+    {
+      "file": "assets/VO/en/hintKite48.m4a",
+      "ext": ".m4a",
+      "bytes": 17430,
+      "transfer": 17430
+    },
+    {
+      "file": "assets/VO/en/hintPalm38.m4a",
+      "ext": ".m4a",
+      "bytes": 17409,
+      "transfer": 17409
+    },
+    {
+      "file": "assets/VO/en/hintKite60.m4a",
+      "ext": ".m4a",
+      "bytes": 17400,
+      "transfer": 17400
+    },
+    {
+      "file": "assets/VO/en/voJump.m4a",
+      "ext": ".m4a",
+      "bytes": 17358,
+      "transfer": 17358
+    },
+    {
+      "file": "assets/VO/en/joinIra.m4a",
+      "ext": ".m4a",
+      "bytes": 17033,
+      "transfer": 17033
+    },
+    {
+      "file": "assets/VO/en/practiceLoad.m4a",
+      "ext": ".m4a",
+      "bytes": 16363,
+      "transfer": 16363
+    },
+    {
+      "file": "assets/VO/en/hintPalm63.m4a",
+      "ext": ".m4a",
+      "bytes": 16354,
+      "transfer": 16354
+    },
+    {
+      "file": "assets/VO/en/hintPalm72.m4a",
+      "ext": ".m4a",
+      "bytes": 16301,
+      "transfer": 16301
+    },
+    {
+      "file": "assets/VO/en/voGo.m4a",
+      "ext": ".m4a",
+      "bytes": 16277,
+      "transfer": 16277
+    },
+    {
+      "file": "assets/VO/en/relayTurn.m4a",
+      "ext": ".m4a",
+      "bytes": 16173,
+      "transfer": 16173
+    },
+    {
+      "file": "assets/VO/en/joinJay.m4a",
+      "ext": ".m4a",
+      "bytes": 15926,
+      "transfer": 15926
+    },
+    {
+      "file": "assets/VO/en/hintTwin64.m4a",
+      "ext": ".m4a",
+      "bytes": 15876,
+      "transfer": 15876
+    },
+    {
+      "file": "assets/VO/en/joinMax.m4a",
+      "ext": ".m4a",
+      "bytes": 15699,
+      "transfer": 15699
+    },
+    {
+      "file": "assets/VO/en/hintTwin55.m4a",
+      "ext": ".m4a",
+      "bytes": 15164,
+      "transfer": 15164
+    },
+    {
+      "file": "assets/VO/en/joinBea.m4a",
+      "ext": ".m4a",
+      "bytes": 14890,
+      "transfer": 14890
+    },
+    {
+      "file": "assets/VO/en/joinMia.m4a",
+      "ext": ".m4a",
+      "bytes": 14866,
+      "transfer": 14866
+    },
+    {
+      "file": "assets/VO/en/hintKite43.m4a",
+      "ext": ".m4a",
+      "bytes": 14830,
+      "transfer": 14830
+    },
+    {
+      "file": "assets/VO/en/hintKite50.m4a",
+      "ext": ".m4a",
+      "bytes": 14729,
+      "transfer": 14729
+    },
+    {
       "file": "assets/fonts/dm-sans-latin-700-normal.woff2",
       "ext": ".woff2",
       "bytes": 14348,
       "transfer": 14348
+    },
+    {
+      "file": "assets/VO/en/joinTej.m4a",
+      "ext": ".m4a",
+      "bytes": 14332,
+      "transfer": 14332
     },
     {
       "file": "assets/fonts/dm-sans-latin-500-normal.woff2",
@@ -195,22 +638,64 @@
       "transfer": 14304
     },
     {
+      "file": "assets/VO/en/joinZia.m4a",
+      "ext": ".m4a",
+      "bytes": 14121,
+      "transfer": 14121
+    },
+    {
+      "file": "assets/VO/en/joinRio.m4a",
+      "ext": ".m4a",
+      "bytes": 13382,
+      "transfer": 13382
+    },
+    {
+      "file": "assets/VO/en/joinAvi.m4a",
+      "ext": ".m4a",
+      "bytes": 13059,
+      "transfer": 13059
+    },
+    {
+      "file": "assets/VO/en/practiceSpan.m4a",
+      "ext": ".m4a",
+      "bytes": 13057,
+      "transfer": 13057
+    },
+    {
+      "file": "assets/VO/en/joinKai.m4a",
+      "ext": ".m4a",
+      "bytes": 12864,
+      "transfer": 12864
+    },
+    {
+      "file": "assets/VO/en/joinAna.m4a",
+      "ext": ".m4a",
+      "bytes": 12568,
+      "transfer": 12568
+    },
+    {
+      "file": "locales/locales.json",
+      "ext": ".json",
+      "bytes": 11009,
+      "transfer": 3932
+    },
+    {
+      "file": "locales/locales.js",
+      "ext": ".js",
+      "bytes": 10654,
+      "transfer": 3980
+    },
+    {
       "file": "js/i18n.js",
       "ext": ".js",
       "bytes": 10241,
       "transfer": 3718
     },
     {
-      "file": "locales/locales.json",
-      "ext": ".json",
-      "bytes": 8848,
-      "transfer": 3133
-    },
-    {
-      "file": "locales/locales.js",
+      "file": "locales/voice.js",
       "ext": ".js",
-      "bytes": 8577,
-      "transfer": 3190
+      "bytes": 7186,
+      "transfer": 2763
     },
     {
       "file": "assets/fonts/OFL-barlow-condensed.txt",
@@ -247,12 +732,6 @@
       "ext": ".svg",
       "bytes": 482,
       "transfer": 284
-    },
-    {
-      "file": "locales/voice.js",
-      "ext": ".js",
-      "bytes": 145,
-      "transfer": 149
     }
   ]
 }

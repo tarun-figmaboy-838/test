@@ -5,8 +5,9 @@ rescuer works out how much rope gets everyone home, fires a rope launcher from p
 island group, and the team rides pulley sliders back to the lighthouse before the tide covers each island. Three
 missions: Palm Ridge (54 units), Kite Point (64) and Twin Steps (76).
 
-The world is Three.js. The crew are pixel-art sprites generated with Figma AI and drawn as camera-facing cards in the
-3D scene (an HD-2D look). Everything runs offline: no CDN, no remote fonts, no network calls.
+The world is Three.js. The crew are 16 comic, cartoon-style characters generated with Figma AI and drawn as
+camera-facing cards in the 3D scene. Each has a set of comic reactions (oops, facepalm, shrug, frantic, victory, …)
+used when a shot misses, the tide wins or a mission is won. Everything runs offline: no CDN, no remote fonts, no network calls.
 
 ## Play
 
@@ -98,7 +99,7 @@ Timeout wins at `elapsed >= deadline`. Run `npm test`. The unit tests rebuild ev
    }
    ```
 
-   - `points` is the outline in rope units (1 unit = 10 m in the world). It must be a simple polygon with integer
+   - `points` is the outline in rope units (1 unit = 15 m in the world, `METRES_PER_UNIT` in `js/game/route.ts`). It must be a simple polygon with integer
      side lengths.
    - Edge *k* runs from point *k−1* to point *k*, and the last edge closes back to point 0.
    - `occupants` gives one entry per point: point 0 is `"base"`, the rest are diver names from
@@ -122,22 +123,24 @@ hints and the recap can't disagree.
 
 ## Crew sprites
 
-Each character has three Figma AI sheets (transparent PNG, one pose per grid cell) in `art/figma/raw/<id>/`:
+Each character has four Figma AI sheets (transparent PNG, one pose per grid cell) in `art/figma/raw/<id>/`:
 - `sheet-ground.png`: 4×3 cells: idle, walk ×3, wave, cheer, signal, greet, aim, fire, crouch, land
 - `sheet-air.png`: 4×2 cells: hang, brake, reach, step off, skydive, canopy, flare, hang up
 - `sheet-frontback.png`: 4×2 cells: front idle, cheer, wave, hang; back idle, walk, hang, canopy
+- `sheet-react.png`: 4×3 cells of comic reactions: oops, facepalm, shrug, nervous, surprised, dizzy, frantic,
+  thumbs up, laugh, slump, point, victory
 
 Rebuild the atlases after adding or replacing a sheet:
 
 ```sh
-python3 tools/sprites/build_atlas.py --debug /tmp/atlas-debug
+python3 tools/sprites/build_atlas.py --debug /tmp/atlas-debug   # needs Pillow (with WebP) and numpy
 ```
 
 The tool:
 - cuts and cleans each pose
 - scales every sheet to one pixels-per-metre (by build: tall, medium, short)
 - finds the feet, hands, grip and muzzle anchors
-- packs one 256-colour PNG per character into `assets/images/sprites/`
+- packs one full-colour WebP (with alpha) per character into `assets/images/sprites/`
 - writes `js/data/crew-atlas.json` and `js/data/crew-sprites.js`
 
 The prompts used are in `art/figma/README.md`.
@@ -145,6 +148,7 @@ The prompts used are in `art/figma/README.md`.
 ## Known limits
 
 See `docs/qa/` for the test evidence. Not verified: physical phones and tablets (tested in desktop browsers with
-phone-sized viewports and touch emulation), and screen readers beyond the automated ARIA checks. No voice-over clips
-are recorded: captions carry every line, and the game plays a clip automatically when one is added under
-`assets/VO/en/<key>.(m4a|webm|mp3|ogg)` and `npm run locales` is re-run.
+phone-sized viewports and touch emulation), and screen readers beyond the automated ARIA checks. Every spoken line has a voice-over clip, recorded locally with the open-source Kokoro-82M model
+(`tools/vo/`, see `docs/CREDITS.md`); no system text-to-speech and no online voice service is used. To re-record after
+changing a line in `locales/locales.json`: `(cd tools/vo && npm install)` once, then `node tools/vo/build_vo.mjs` (only changed lines) and `npm run locales`.
+The clips have not been checked by ear by a person yet.

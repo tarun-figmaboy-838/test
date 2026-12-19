@@ -1,6 +1,7 @@
 // Ram-air canopy (~8 m span): nine arched, slightly bulging cells in alternating burnt orange and cream, with
-// suspension lines converging on two riser points. Origin = the riser convergence point above the harness; the
-// canopy sits about 5.5 m above it. Nose points to local +z. Inflation 0 = packed bundle, 1 = full span.
+// dark suspension lines converging on two riser points and two riser straps down to the harness. Origin = the
+// diver's shoulders (the risers' lower ends); the canopy sits about 5.5 m above it. Nose points to local +z.
+// Inflation 0 = packed bundle, 1 = full span.
 
 import * as THREE from 'three';
 import { WIND } from './layout';
@@ -11,6 +12,10 @@ const RADIUS = 6.4;
 const HEIGHT = 5.5;
 const CHORD = 2.7;
 const THICK = 0.3;
+/** Where the lines meet the risers, above the shoulders (about where raised hands hold the toggles). */
+const RISER_Y = 0.6;
+const RISER_X = 0.2;
+const SHOULDER_X = 0.13;
 
 let sharedCell: THREE.BufferGeometry | null = null;
 let sharedUsers = 0;
@@ -44,6 +49,9 @@ export class Canopy {
   private readonly matA: THREE.MeshStandardMaterial;
   private readonly matB: THREE.MeshStandardMaterial;
   private readonly lineMat: THREE.LineBasicMaterial;
+  private readonly riserMat: THREE.MeshStandardMaterial;
+  private readonly riserGeo: THREE.BoxGeometry;
+  private risers: THREE.Mesh[] = [];
   private readonly tmp = new THREE.Vector3();
 
   constructor() {
@@ -63,10 +71,23 @@ export class Canopy {
     this.linePos = new Float32Array(CELLS * 3 * 2 * 3);
     const lg = new THREE.BufferGeometry();
     lg.setAttribute('position', new THREE.BufferAttribute(this.linePos, 3));
-    this.lineMat = new THREE.LineBasicMaterial({ color: '#d9d4c7', transparent: true, opacity: 0.85 });
+    this.lineMat = new THREE.LineBasicMaterial({ color: '#2d3338' });
     this.lines = new THREE.LineSegments(lg, this.lineMat);
     this.lines.frustumCulled = false;
     this.group.add(this.lines);
+    // Two webbing risers from the shoulders up to where the lines meet.
+    this.riserMat = new THREE.MeshStandardMaterial({ color: '#2d3338', roughness: 0.8 });
+    const dx = RISER_X - SHOULDER_X;
+    const len = Math.hypot(dx, RISER_Y);
+    this.riserGeo = new THREE.BoxGeometry(0.04, len, 0.018).translate(0, len / 2, 0);
+    for (const side of [-1, 1]) {
+      const r = new THREE.Mesh(this.riserGeo, this.riserMat);
+      r.name = 'Riser';
+      r.position.set(side * SHOULDER_X, 0, 0);
+      r.rotation.z = -side * Math.atan2(dx, RISER_Y);
+      this.risers.push(r);
+      this.group.add(r);
+    }
     this.layout();
   }
 
@@ -108,19 +129,22 @@ export class Canopy {
       for (const zc of [0.42, 0, -0.42]) {
         this.tmp.set(0, -THICK * 0.45, zc * CHORD).applyMatrix4(c.matrix);
         if (zc < 0) this.tmp.y -= this.flare * 0.45;
-        const rx = i < (CELLS - 1) / 2 ? -0.22 : i > (CELLS - 1) / 2 ? 0.22 : (zc > 0 ? -0.22 : 0.22);
+        const rx = i < (CELLS - 1) / 2 ? -RISER_X : i > (CELLS - 1) / 2 ? RISER_X : (zc > 0 ? -RISER_X : RISER_X);
         pos[k++] = this.tmp.x; pos[k++] = this.tmp.y; pos[k++] = this.tmp.z;
-        pos[k++] = rx; pos[k++] = 0.08; pos[k++] = zc < 0 ? -0.05 - this.flare * 0.08 : 0.02;
+        pos[k++] = rx; pos[k++] = RISER_Y; pos[k++] = zc < 0 ? -0.05 - this.flare * 0.08 : 0.02;
       }
     }
     (this.lines.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
     this.lines.visible = e > 0.05;
+    for (const r of this.risers) r.visible = e > 0.05;
   }
 
   dispose(): void {
     this.group.removeFromParent();
     this.lines.geometry.dispose();
     this.lineMat.dispose();
+    this.riserMat.dispose();
+    this.riserGeo.dispose();
     this.matA.dispose();
     this.matB.dispose();
     sharedUsers--;

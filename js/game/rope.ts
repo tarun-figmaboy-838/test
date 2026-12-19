@@ -71,14 +71,14 @@ export function spanSag(spanMetres: number): number {
 
 /** Cinematic ride time, 1.7 s at 30 m to 4.2 s at 210 m (clamped). */
 export function rideSeconds(spanMetres: number): number {
-  const t = (Math.min(210, Math.max(30, spanMetres)) - 30) / 180;
-  return 1.7 + t * (4.2 - 1.7);
+  const t = (Math.min(315, Math.max(45, spanMetres)) - 45) / 270;
+  return 1.9 + t * (5.2 - 1.9);
 }
 
 /** Rope flight time, 0.4 s to 0.9 s by distance. */
 export function flightSeconds(spanMetres: number): number {
-  const t = (Math.min(210, Math.max(30, spanMetres)) - 30) / 180;
-  return 0.4 + t * 0.5;
+  const t = (Math.min(315, Math.max(45, spanMetres)) - 45) / 270;
+  return 0.45 + t * 0.6;
 }
 
 /**

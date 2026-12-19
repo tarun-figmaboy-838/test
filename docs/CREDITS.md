@@ -16,5 +16,9 @@ Built procedurally in code, with no texture or model files:
 - the anchor towers, the lighthouse, the rope and the pulley
 - all sound effects (Web Audio)
 
-There are no voice-over recordings. Captions carry every line, and the game plays a clip automatically if one is added
-under `assets/VO/en/`.
+Voice-over: 79 lines in `assets/VO/en/`, recorded on this computer with **Kokoro-82M v1.0** (open-source
+text-to-speech by hexgrad, Apache-2.0; voices Apache-2.0) through **kokoro-js** (Apache-2.0), using
+`tools/vo/build_vo.mjs` and the cast in `tools/vo/cast.json`. No online voice service was used. Voices: af_heart
+(Lighthouse), am_michael (Pilot), am_fenrir (Survey lead), and one voice per diver. The model is a build tool only;
+the game ships the recorded AAC clips and never needs the model or the network.
+

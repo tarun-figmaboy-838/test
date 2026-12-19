@@ -3,7 +3,7 @@
 import type { Route } from '../game/route';
 import type { Settings } from '../game/save';
 import { totalRescued, totalStars, type BestTable } from '../game/scoring';
-import { relationText, sumText, type Teaching } from '../game/teaching';
+import { relationWorking, sumText, type Teaching } from '../game/teaching';
 import { Chart } from './chart';
 import { starRow } from './desk';
 import { clear, h, icon, onAction, s, Scope } from './dom';
@@ -223,7 +223,7 @@ export class Practice {
   private tweens: gsap.core.Animation[] = [];
   private onRider: ((u: number) => void) | null = null;
 
-  constructor(parent: HTMLElement, private finish: () => void, private sfx: (name: string) => void) {
+  constructor(parent: HTMLElement, private finish: () => void, private sfx: (name: string) => void, private say: (key: string, interrupt: boolean) => void = () => undefined) {
     this.svg = s('svg', { viewBox: '-1.2 -1.4 6.4 4.6', 'aria-hidden': 'true' });
     this.side = h('div', { class: 'practice__side' });
     const skip = h('button', { class: 'btn btn--ghost', type: 'button', 'data-testid': 'skip-practice' }, T('btnSkipPractice'));
@@ -267,6 +267,8 @@ export class Practice {
   private showTap(): void {
     clear(this.side);
     this.side.append(h('p', { class: 'h2', text: T('practiceTap') }), h('p', { class: 'body', text: T('practiceGuide') }));
+    this.say('practiceTap', true);
+    this.say('practiceGuide', false);
   }
 
   private traceFrom(start: number): void {
@@ -308,10 +310,11 @@ export class Practice {
     const load = h('button', { class: 'btn btn--primary btn--big', type: 'button', 'data-testid': 'practice-load' }, T('btnLoad'));
     onAction(this.scope, load, () => {
       if (this.step !== 'load') return;
-      if (this.entered !== '12') { note.textContent = T('practiceNeed'); this.entered = ''; render(); return; }
+      if (this.entered !== '12') { note.textContent = T('practiceNeed'); this.say('practiceNeed', true); this.entered = ''; render(); return; }
       this.showFire();
     });
     this.side.append(h('p', { class: 'eq eq--small num', text: sumText }), h('p', { class: 'h2', text: T('practiceLoad') }), entry, keys, load, note);
+    this.say('practiceLoad', true);
     render();
   }
 
@@ -322,6 +325,7 @@ export class Practice {
     const fire = h('button', { class: 'btn btn--primary btn--big', type: 'button', 'data-testid': 'practice-fire', 'data-autofocus': true }, T('btnFire'));
     onAction(this.scope, fire, () => { if (this.step === 'fire') this.slide(); });
     this.side.append(h('p', { class: 'h2', text: T('practiceFire') }), fire);
+    this.say('practiceFire', true);
     requestAnimationFrame(() => fire.focus({ preventScroll: true }));
   }
 
@@ -331,6 +335,7 @@ export class Practice {
     clear(this.side);
     const eq = h('p', { class: 'eq num', 'data-testid': 'practice-eq' });
     this.side.append(h('p', { class: 'h2', text: T('practiceSpan') }), eq);
+    this.say('practiceSpan', true);
     // One rider slides the first span (4 units, from Base along the bottom edge).
     const rider = s('g', {}, s('line', { x1: 0, y1: 0, x2: 0, y2: 0.22, stroke: '#09283A', 'stroke-width': 0.04 }), s('circle', { r: 0.08, fill: '#FFBF47', stroke: '#09283A', 'stroke-width': 0.025 }),
       s('rect', { x: -0.1, y: 0.22, width: 0.2, height: 0.26, rx: 0.08, fill: '#FFBF47', stroke: '#09283A', 'stroke-width': 0.025 }), s('circle', { cy: 0.15, r: 0.09, fill: '#ff8a3d', stroke: '#09283A', 'stroke-width': 0.025 }));
@@ -347,6 +352,7 @@ export class Practice {
       const got = h('button', { class: 'btn btn--primary btn--big', type: 'button', 'data-testid': 'got-it' }, T('btnGotIt'));
       onAction(this.scope, got, () => this.done());
       this.side.append(h('p', { class: 'body', text: T('practiceLeft') }), got);
+      this.say('practiceLeft', false);
       requestAnimationFrame(() => got.focus({ preventScroll: true }));
     });
     this.tweens.push(tl);
@@ -392,7 +398,7 @@ export class Recap {
       const missingBox = h('div', { hidden: true, 'data-testid': `missing-${r.id}` });
       for (const e of r.edges.filter((x) => x.hidden)) {
         const rel = teaching[i].relations.find((x) => x.edge === e.number);
-        missingBox.appendChild(h('p', { class: 'recap-card__eq num' }, h('span', { text: `${T('edgeName', { n: e.number })}: ` }), h('span', { text: rel ? relationText(r, rel).replace('?', String(e.length)) : String(e.length) })));
+        missingBox.appendChild(h('p', { class: 'recap-card__eq num' }, h('span', { text: `${T('edgeName', { n: e.number })}: ` }), h('span', { text: rel ? relationWorking(r, rel, e.length, (n) => T('edgeName', { n })) : String(e.length) })));
       }
       const replay = h('button', { class: 'btn', type: 'button', 'data-testid': `replay-${r.id}` }, T('btnReplay'));
       onAction(this.scope, replay, () => a.replay(i));

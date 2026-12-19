@@ -255,6 +255,8 @@ export class GameController {
       if (this.checkTimeout(this.clock.elapsed(), ev)) return false;
     }
     if ('token' in ev && ev.token !== s.token) return false; // stale callback
+    // Like Fire, the keypad works only once the planning panel has settled (typing during its slide-in costs nothing).
+    if (s.phase === 'plan' && ['KEY', 'ERASE', 'CLEAR', 'LOAD'].includes(ev.type) && this.clock.isHeld('settle')) return false;
     switch (ev.type) {
       case 'BOOTED':
         if (s.phase !== 'boot') return false;
@@ -324,7 +326,7 @@ export class GameController {
         return this.go({ ...s, phase: 'retry' }, ev);
       case 'RETRY':
         if (s.phase !== 'retry') return false;
-        return this.freshAttempt(ev, 'plan', s.untimed);
+        return this.freshAttempt(ev, 'plan', false);
       case 'RETRY_UNTIMED':
         if (s.phase !== 'retry') return false;
         return this.freshAttempt(ev, 'plan', true);
@@ -353,6 +355,7 @@ export class GameController {
         return this.enterMission(ev.missionIndex, 'transition', 'replay', ev);
       case 'HOME': {
         if (s.phase === 'boot' || s.phase === 'title') return false;
+        this.saveClock();
         const canContinue = this.savedCheckpoint !== null && this.savedCheckpoint.phase !== 'recap';
         this.clock.setWanted(false);
         return this.go({ ...s, phase: 'title', paused: false, canContinue }, ev);
@@ -473,11 +476,13 @@ export class GameController {
       failure = {
         kind: c.failKind, shot: null, level: maths ? ladderLevel(c.misses) : 0, entry: c.lastEntry,
         diagnosis: maths && c.lastEntry ? diagnose(route, this.teaching[c.missionIndex], c.lastEntry) : null,
-        name: c.failKind === 'tideIsland' ? urgentFor(route, c.collectedIds).name : null,
+        name: c.failKind === 'tideIsland' ? (c.failName ?? urgentFor(route, c.collectedIds).name) : null,
       };
     }
+    // A first run left before practice was finished picks practice up again (it then leads to the survey).
+    const phase = c.phase === 'survey' && c.mode === 'campaign' && c.missionIndex === 0 && !this.s.progress.practiceDone ? 'practice' : c.phase;
     return this.go({
-      ...this.s, missionIndex: c.missionIndex, missionId: route.id, mode: c.mode, attemptId: c.attemptId + 1, phase: c.phase,
+      ...this.s, missionIndex: c.missionIndex, missionId: route.id, mode: c.mode, attemptId: c.attemptId + 1, phase,
       edgeIndex: c.edgeIndex, entered: c.entered, loaded: c.loaded, remaining: c.remaining, collectedIds: c.collectedIds.slice(),
       elapsedActive: c.elapsedActive, misses: c.misses, revealedEdges: c.revealedEdges.slice(), untimed: c.untimed,
       lastEntry: c.lastEntry, failure, shot: null, joined: null, paused: true, canContinue: false,
@@ -505,6 +510,19 @@ export class GameController {
     return true;
   }
 
+  /**
+   * Keep the tide where it is when the player leaves (Home, hidden or closed page): the time already spent goes into
+   * this mission's checkpoint, so Continue resumes the same clock instead of a fresh one. Deadlines never reset.
+   */
+  saveClock(): void {
+    const c = this.savedCheckpoint;
+    if (!c || c.missionIndex !== this.s.missionIndex || !['survey', 'plan', 'target'].includes(c.phase)) return;
+    const elapsed = this.clock.elapsed();
+    if (!(elapsed > c.elapsedActive)) return;
+    this.savedCheckpoint = { ...c, elapsedActive: elapsed };
+    this.persist();
+  }
+
   /** The view reports that a timed panel has settled and input is usable; the clock may start. */
   settled(): void {
     this.clock.hold('settle', false);
@@ -529,6 +547,7 @@ export class GameController {
       remaining: clean ? 0 : s.remaining, collectedIds: clean ? [] : s.collectedIds.slice(),
       elapsedActive: phase === 'target' ? s.elapsedActive : 0, misses: s.misses,
       revealedEdges: phase === 'target' ? s.revealedEdges.slice() : [], untimed: s.untimed, lastEntry: s.lastEntry, failKind,
+      failName: failKind === 'tideIsland' ? s.failure?.name ?? null : null,
     };
     this.persist();
   }

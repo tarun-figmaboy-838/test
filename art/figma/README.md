@@ -1,15 +1,20 @@
 # Crew sprite art (Figma AI)
 
-The 16 crew members (the rescuer `op` plus 15 divers) are 3D pixel-art sprites generated with Figma AI image
-generation. Each character has three source sheets in `raw/<id>/`:
+The 16 crew members (the rescuer `op` plus 15 divers) are comic, cartoon-style 3D-render sprites generated with Figma
+AI image generation (regenerated from the first pixel-art run at the player's request: 64 sheets, 16 × 4). Each
+character has four source sheets in `raw/<id>/`:
 
 | Sheet | Grid | Size | Frames |
 |---|---|---|---|
 | `sheet-ground.png` | 4 × 3 | 2048 × 1536 | idle, walk ×3, wave, cheer, signal, greet, aim, fire, crouch, land |
 | `sheet-air.png` | 4 × 2 | 2048 × 1024 | hang, brake, reach, step off, skydive, canopy, flare, hang up |
 | `sheet-frontback.png` | 4 × 2 | 2048 × 1024 | front: idle, cheer, wave, hang · back: idle, walk, hang, canopy |
+| `sheet-react.png` | 4 × 3 | 1280 × 960 | comic reactions: oops, facepalm, shrug, nervous, surprised, dizzy, frantic, thumbs up, laugh, slump, point, victory |
 
 Side views face right; the game mirrors them for the other direction.
+
+The prompt text below is from the first (pixel-art) run; the comic run kept the same layout and pose
+instructions and changed the style to a comic, cartoon 3D render.
 
 - **Figma file:** “Last Light Rescue – Sprites”, https://www.figma.com/design/Ef3gwkuHf9dJdz8UpsEXkg (SwiftChat drafts).
 - **Model:** Figma AI image generation, default model.

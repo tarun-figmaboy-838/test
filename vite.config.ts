@@ -10,6 +10,7 @@ const root = resolve(import.meta.dirname);
  * index.html is opened straight from disk; locales come from locales/locales.js for the same reason.
  */
 function houseLayout(): Plugin {
+  let out = join(root, 'dist');
   return {
     name: 'llr-house-layout',
     apply: 'build',
@@ -24,8 +25,10 @@ function houseLayout(): Plugin {
         .replace(/<script type="module" crossorigin src="\.\/(js\/[^"]+)"><\/script>/, '<script defer src="./$1"></script>')
         .replace(/ crossorigin/g, '');
     },
+    configResolved(c) {
+      out = resolve(c.root, c.build.outDir);
+    },
     closeBundle() {
-      const out = join(root, 'dist');
       // Runtime text and the shared i18n helper (classic scripts loaded before the bundle).
       mkdirSync(join(out, 'locales'), { recursive: true });
       for (const f of ['locales.json', 'locales.js', 'voice.js']) cpSync(join(root, 'locales', f), join(out, 'locales', f));

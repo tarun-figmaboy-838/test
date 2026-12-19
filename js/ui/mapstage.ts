@@ -4,8 +4,11 @@
 import type { Failure, GameState } from '../game/controller';
 import { planRide, riderDistance, type RidePlan } from '../game/choreo';
 import { flightSeconds, type ShotPlan } from '../game/rope';
-import type { Route } from '../game/route';
+import { METRES_PER_UNIT, type Route } from '../game/route';
 import { Seq } from '../game/sequence';
+import { Timeline, type Cue, type Shot } from '../game/beats';
+import { BRIEF_CUES, FINALE_CUES, INTRO_CUES, joinKey, transitionCues } from '../game/script';
+import { lineSeconds } from './captions';
 import type { Teaching } from '../game/teaching';
 import type { Stage, StageEnv, TideView } from '../world/stage';
 import type { Desk } from './desk';
@@ -42,31 +45,36 @@ export class MapStage implements Stage {
     this.marks = [];
   }
 
-  private seqWithLines(lines: [number, string, string][], dur: number): Seq {
-    const q = new Seq('map-cine');
-    for (const [t, speaker, key] of lines) q.at(t, () => this.env.say({ speaker, key }));
-    q.at(dur, () => undefined);
-    return q;
+  /** The same lines as the 3D cinematics, on the same clock, over the chart. */
+  private spoken(name: string, shots: Shot[], cues: Cue[]): { q: Seq; tl: Timeline } {
+    const q = new Seq(name);
+    const tl = new Timeline(shots, cues, lineSeconds, 0.3);
+    tl.speak(q, (c) => this.env.say({ speaker: c.speaker, key: c.key }));
+    return { q, tl };
   }
 
   introSeq(): Seq {
-    const q = this.seqWithLines([[0.3, 'spkPilot', 'voJump'], [3.4, 'spkLead', 'voTide']], 6.5);
-    q.at(0.2, () => this.env.sfx('radioChirp')).at(2.6, () => this.env.sfx('fabricSnap')).at(3.3, () => this.env.sfx('sandScuff'));
+    const { q, tl } = this.spoken('map-intro', [{ to: 3.2, min: 3 }, { to: 7.9, min: 3 }, { to: 12.8, min: 3 }], INTRO_CUES);
+    tl.at(q, 0.2, () => this.env.sfx('radioChirp'));
+    tl.at(q, 7.9, () => this.env.sfx('fabricSnap'));
+    tl.at(q, 10.7, () => this.env.sfx('sandScuff'));
     return q;
   }
 
   briefSeq(): Seq {
-    return new Seq('map-brief').at(0.6, () => undefined);
+    return this.spoken('map-brief', [{ to: 2, min: 1 }], BRIEF_CUES).q;
   }
 
-  transitionSeq(_index: number): Seq {
-    return new Seq('map-transition').at(2, () => undefined);
+  transitionSeq(index: number, lessonKey: string | null, replay = false): Seq {
+    return this.spoken('map-transition', [{ to: 2, min: 2 }], transitionCues(index, lessonKey, replay)).q;
   }
 
   finaleSeq(): Seq {
-    const q = new Seq('map-finale');
-    q.at(0.2, () => this.env.sfx('beacon', { rate: 1 })).at(0.7, () => this.env.sfx('beacon', { rate: 1.26 })).at(1.2, () => this.env.sfx('beacon', { rate: 1.5 }));
-    q.at(1.6, () => this.env.sfx('resolution')).at(4, () => undefined);
+    const { q, tl } = this.spoken('map-finale', [{ to: 4, min: 4 }], FINALE_CUES);
+    tl.at(q, 0.2, () => this.env.sfx('beacon', { rate: 1 }));
+    tl.at(q, 0.7, () => this.env.sfx('beacon', { rate: 1.26 }));
+    tl.at(q, 1.2, () => this.env.sfx('beacon', { rate: 1.5 }));
+    tl.at(q, 1.6, () => this.env.sfx('resolution'));
     return q;
   }
 
@@ -92,7 +100,7 @@ export class MapStage implements Stage {
   flightSeq(st: Readonly<GameState>, shot: ShotPlan, latch: () => void, failed: () => void): Seq {
     const r = this.route as Route;
     const chart = this.desk.chart;
-    const span = r.edges[shot.edgeIndex].length * 10;
+    const span = r.edges[shot.edgeIndex].length * METRES_PER_UNIT;
     const dur = shot.outcome === 'empty' ? 0.35 : flightSeconds(span) * Math.max(0.3, shot.tipFraction);
     const q = new Seq('map-flight');
     this.placeAll(st);
@@ -118,7 +126,7 @@ export class MapStage implements Stage {
   slideSeq(st: Readonly<GameState>, shot: ShotPlan, riders: string[], joiner: string | null): Seq {
     const r = this.route as Route;
     const e = r.edges[shot.edgeIndex];
-    const plan: RidePlan = planRide(e.length * 10, riders, joiner);
+    const plan: RidePlan = planRide(e.length * METRES_PER_UNIT, riders, joiner);
     const q = new Seq('map-slide');
     const chart = this.desk.chart;
     chart.setProgress({ revealed: st.revealedEdges, done: shot.edgeIndex + 1, safe: st.collectedIds, flooded: [], next: e.to });
@@ -134,6 +142,7 @@ export class MapStage implements Stage {
       q.at(slot.clip, () => this.env.sfx('harnessClick'));
       q.at(slot.arrive, () => this.env.sfx('boot'));
     });
+    if (joiner && plan.joinAt !== null) q.at(plan.joinAt, () => this.env.say({ speaker: null, who: joiner, key: joinKey(joiner) }));
     q.at(plan.total, () => { update(plan.total); for (const id of riders) this.at.set(id, e.to); });
     return q;
   }

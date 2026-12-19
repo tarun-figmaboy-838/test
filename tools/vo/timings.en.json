@@ -1,0 +1,1198 @@
+{
+ "briefRelay": {
+  "seconds": 3.544,
+  "words": [
+   0.06,
+   0.44,
+   0.72,
+   1,
+   1.23,
+   1.9,
+   2.16,
+   2.51,
+   2.73,
+   2.89,
+   3.1
+  ],
+  "hash": "0ec60c69ea",
+  "voice": "af_heart"
+ },
+ "finaleLine": {
+  "seconds": 2.05,
+  "words": [
+   0.08,
+   0.53,
+   0.92,
+   1.21,
+   1.6
+  ],
+  "hash": "9d6237914d",
+  "voice": "af_heart"
+ },
+ "hintKite43": {
+  "seconds": 1.58,
+  "words": [
+   0.06,
+   0.39,
+   0.67,
+   1.11
+  ],
+  "hash": "8be062fedc",
+  "voice": "af_heart"
+ },
+ "hintKite48": {
+  "seconds": 1.957,
+  "words": [
+   0.06,
+   0.25,
+   0.44,
+   0.8,
+   0.99,
+   1.22,
+   1.45,
+   1.6
+  ],
+  "hash": "21eb73854c",
+  "voice": "af_heart"
+ },
+ "hintKite50": {
+  "seconds": 1.555,
+  "words": [
+   0.06,
+   0.45,
+   0.65,
+   0.86,
+   1.07
+  ],
+  "hash": "3d2482f555",
+  "voice": "af_heart"
+ },
+ "hintKite57": {
+  "seconds": 2.084,
+  "words": [
+   0.07,
+   0.36,
+   0.56,
+   0.8,
+   1.14,
+   1.38,
+   1.67
+  ],
+  "hash": "7e6dce5ce5",
+  "voice": "af_heart"
+ },
+ "hintKite60": {
+  "seconds": 1.917,
+  "words": [
+   0.06,
+   0.35,
+   0.6,
+   0.94,
+   1.28,
+   1.49
+  ],
+  "hash": "6f96673769",
+  "voice": "af_heart"
+ },
+ "hintKite70": {
+  "seconds": 3.544,
+  "words": [
+   0.06,
+   0.28,
+   0.5,
+   0.86,
+   1.13,
+   1.3,
+   1.57,
+   1.69,
+   2.42,
+   2.63,
+   2.77,
+   2.94,
+   3.07,
+   3.25
+  ],
+  "hash": "82d9f75ae0",
+  "voice": "af_heart"
+ },
+ "hintLong": {
+  "seconds": 2.978,
+  "words": [
+   0.06,
+   0.43,
+   0.68,
+   0.92,
+   1.48,
+   1.77,
+   1.97,
+   2.13,
+   2.42
+  ],
+  "hash": "c45d0b3dd7",
+  "voice": "af_heart"
+ },
+ "hintOneEdge": {
+  "seconds": 4.181,
+  "words": [
+   0.06,
+   0.44,
+   0.67,
+   1.25,
+   1.44,
+   1.68,
+   1.91,
+   2.11,
+   2.3,
+   2.49,
+   3.09,
+   3.36,
+   3.54,
+   3.81
+  ],
+  "hash": "c89b71af65",
+  "voice": "af_heart"
+ },
+ "hintOneEdgeShort": {
+  "seconds": 3.482,
+  "words": [
+   0.06,
+   0.27,
+   0.52,
+   0.82,
+   0.98,
+   1.15,
+   1.94,
+   2.25,
+   2.46,
+   3.05
+  ],
+  "hash": "eff7e429b5",
+  "voice": "af_heart"
+ },
+ "hintPalm38": {
+  "seconds": 1.988,
+  "words": [
+   0.06,
+   0.39,
+   0.62,
+   0.9,
+   1.12,
+   1.4,
+   1.58
+  ],
+  "hash": "447dc7ce91",
+  "voice": "af_heart"
+ },
+ "hintPalm49": {
+  "seconds": 2.331,
+  "words": [
+   0.06,
+   0.45,
+   0.66,
+   0.87,
+   1.16,
+   1.42,
+   1.58,
+   1.79,
+   1.99
+  ],
+  "hash": "2bf333a5eb",
+  "voice": "af_heart"
+ },
+ "hintPalm63": {
+  "seconds": 1.78,
+  "words": [
+   0.06,
+   0.35,
+   0.59,
+   0.74,
+   1.07,
+   1.27
+  ],
+  "hash": "2cc7e6be7b",
+  "voice": "af_heart"
+ },
+ "hintPalm72": {
+  "seconds": 1.726,
+  "words": [
+   0.06,
+   0.28,
+   0.49,
+   0.81,
+   1.02,
+   1.29
+  ],
+  "hash": "7216bb0ec6",
+  "voice": "af_heart"
+ },
+ "hintShort": {
+  "seconds": 2.601,
+  "words": [
+   0.06,
+   0.25,
+   0.49,
+   0.86,
+   1.44,
+   1.8,
+   2.16
+  ],
+  "hash": "a2769dbe35",
+  "voice": "af_heart"
+ },
+ "hintTwin55": {
+  "seconds": 1.6,
+  "words": [
+   0.09,
+   0.43,
+   0.63,
+   0.97,
+   1.22
+  ],
+  "hash": "c58e5cb00f",
+  "voice": "af_heart"
+ },
+ "hintTwin64": {
+  "seconds": 1.715,
+  "words": [
+   0.07,
+   0.38,
+   0.64,
+   0.9,
+   1.07,
+   1.28
+  ],
+  "hash": "07e0eaa144",
+  "voice": "af_heart"
+ },
+ "hintTwin69": {
+  "seconds": 2.028,
+  "words": [
+   0.06,
+   0.27,
+   0.57,
+   0.92,
+   1.13,
+   1.29,
+   1.46
+  ],
+  "hash": "ce74f1d13d",
+  "voice": "af_heart"
+ },
+ "hintTwin71": {
+  "seconds": 2.191,
+  "words": [
+   0.06,
+   0.29,
+   0.63,
+   0.97,
+   1.2,
+   1.38,
+   1.57
+  ],
+  "hash": "00557df4d5",
+  "voice": "af_heart"
+ },
+ "joinAna": {
+  "seconds": 1.221,
+  "words": [
+   0.06,
+   0.22,
+   0.52,
+   0.68,
+   0.88
+  ],
+  "hash": "517cce200e",
+  "voice": "af_bella"
+ },
+ "joinAsh": {
+  "seconds": 2.13,
+  "words": [
+   0.08,
+   0.7,
+   0.85,
+   1.09,
+   1.32,
+   1.69
+  ],
+  "hash": "b83a62eee9",
+  "voice": "bm_lewis"
+ },
+ "joinAvi": {
+  "seconds": 1.415,
+  "words": [
+   0.07,
+   0.31,
+   0.65,
+   1.07
+  ],
+  "hash": "06c5acea61",
+  "voice": "am_fenrir"
+ },
+ "joinBea": {
+  "seconds": 1.56,
+  "words": [
+   0.08,
+   0.26,
+   0.4,
+   0.68,
+   0.87,
+   1.1
+  ],
+  "hash": "7c0f53b8aa",
+  "voice": "bf_emma"
+ },
+ "joinIra": {
+  "seconds": 1.861,
+  "words": [
+   0.07,
+   0.41,
+   0.65,
+   0.97,
+   1.25,
+   1.47
+  ],
+  "hash": "1d76f17af3",
+  "voice": "bf_isabella"
+ },
+ "joinJay": {
+  "seconds": 1.874,
+  "words": [
+   0.06,
+   0.39,
+   0.6,
+   0.99,
+   1.31
+  ],
+  "hash": "62f74ed8e6",
+  "voice": "bm_george"
+ },
+ "joinKai": {
+  "seconds": 1.367,
+  "words": [
+   0.1,
+   0.43,
+   0.57,
+   0.82,
+   0.99
+  ],
+  "hash": "78336d54cc",
+  "voice": "am_puck"
+ },
+ "joinLeo": {
+  "seconds": 2.663,
+  "words": [
+   0.12,
+   0.67,
+   0.97,
+   1.55,
+   1.62,
+   1.76
+  ],
+  "hash": "3f9177787f",
+  "voice": "bm_fable"
+ },
+ "joinMax": {
+  "seconds": 1.875,
+  "words": [
+   0.06,
+   0.53,
+   1.01,
+   1.54
+  ],
+  "hash": "0ab866bff4",
+  "voice": "bm_george"
+ },
+ "joinMia": {
+  "seconds": 1.618,
+  "words": [
+   0.06,
+   0.44,
+   0.71,
+   1.01,
+   1.19
+  ],
+  "hash": "653aa536c2",
+  "voice": "af_sarah"
+ },
+ "joinNia": {
+  "seconds": 2.364,
+  "words": [
+   0.07,
+   0.39,
+   1.29,
+   1.6,
+   1.78
+  ],
+  "hash": "6d0fbc554e",
+  "voice": "af_nicole"
+ },
+ "joinRio": {
+  "seconds": 1.348,
+  "words": [
+   0.06,
+   0.31,
+   0.56,
+   0.76,
+   1
+  ],
+  "hash": "851644519c",
+  "voice": "am_puck"
+ },
+ "joinTej": {
+  "seconds": 1.609,
+  "words": [
+   0.07,
+   0.34,
+   0.56,
+   0.97,
+   1.29
+  ],
+  "hash": "4891df9216",
+  "voice": "am_fenrir"
+ },
+ "joinUma": {
+  "seconds": 2.06,
+  "words": [
+   0.07,
+   0.4,
+   0.62,
+   0.84,
+   1.25,
+   1.61
+  ],
+  "hash": "f012d4423d",
+  "voice": "af_aoede"
+ },
+ "joinZia": {
+  "seconds": 1.498,
+  "words": [
+   0.06,
+   0.28,
+   0.52,
+   0.63,
+   0.86,
+   1.15
+  ],
+  "hash": "92047f6ca1",
+  "voice": "af_kore"
+ },
+ "planQuestion": {
+  "seconds": 2.244,
+  "words": [
+   0.07,
+   0.27,
+   0.52,
+   0.77,
+   1.02,
+   1.45,
+   1.7,
+   1.86
+  ],
+  "hash": "7ae18c7946",
+  "voice": "af_heart"
+ },
+ "practiceFire": {
+  "seconds": 2.239,
+  "words": [
+   0.1,
+   0.35,
+   0.51,
+   0.75,
+   0.96,
+   1.21,
+   1.36,
+   1.57,
+   1.86
+  ],
+  "hash": "352466a07a",
+  "voice": "af_heart"
+ },
+ "practiceGuide": {
+  "seconds": 3.102,
+  "words": [
+   0.06,
+   0.28,
+   0.66,
+   0.93,
+   1.11,
+   1.86,
+   1.99,
+   2.23,
+   2.43,
+   2.56,
+   2.72
+  ],
+  "hash": "58a486c2df",
+  "voice": "af_heart"
+ },
+ "practiceLeft": {
+  "seconds": 5.198,
+  "words": [
+   0.06,
+   0.29,
+   0.56,
+   0.75,
+   0.98,
+   1.17,
+   1.36,
+   1.63,
+   1.91,
+   2.68,
+   3.02,
+   3.36,
+   3.7,
+   4.04,
+   4.38,
+   4.72
+  ],
+  "hash": "fbd722cac0",
+  "voice": "af_heart"
+ },
+ "practiceLoad": {
+  "seconds": 1.788,
+  "words": [
+   0.06,
+   0.26,
+   0.51,
+   0.94,
+   1.23,
+   1.39
+  ],
+  "hash": "6e69237115",
+  "voice": "af_heart"
+ },
+ "practiceNeed": {
+  "seconds": 3.368,
+  "words": [
+   0.06,
+   0.31,
+   0.75,
+   1,
+   1.29,
+   1.5,
+   1.8,
+   2,
+   2.73
+  ],
+  "hash": "34088da623",
+  "voice": "af_heart"
+ },
+ "practiceSpan": {
+  "seconds": 1.259,
+  "words": [
+   0.06,
+   0.32,
+   0.64
+  ],
+  "hash": "aa9db5183e",
+  "voice": "af_heart"
+ },
+ "practiceTap": {
+  "seconds": 2.192,
+  "words": [
+   0.06,
+   0.26,
+   0.47,
+   0.86,
+   1.11,
+   1.26,
+   1.56,
+   1.76
+  ],
+  "hash": "5332a3f56f",
+  "voice": "af_heart"
+ },
+ "relayTurn": {
+  "seconds": 1.794,
+  "words": [
+   0.06,
+   0.72,
+   0.91,
+   1.17,
+   1.44
+  ],
+  "hash": "fb4c5c650d",
+  "voice": "af_heart"
+ },
+ "s08KiteCue": {
+  "seconds": 3.363,
+  "words": [
+   0.07,
+   0.29,
+   0.66,
+   0.94,
+   1.11,
+   1.87,
+   2.08,
+   2.28,
+   2.63,
+   2.84
+  ],
+  "hash": "76dc6604c5",
+  "voice": "af_heart"
+ },
+ "s08PalmCue": {
+  "seconds": 4.288,
+  "words": [
+   0.06,
+   0.35,
+   0.59,
+   1.04,
+   1.39,
+   2.19,
+   2.4,
+   2.75,
+   3.01,
+   3.17,
+   3.52,
+   3.73
+  ],
+  "hash": "b2ac102ac0",
+  "voice": "af_heart"
+ },
+ "s08TwinCue": {
+  "seconds": 3.424,
+  "words": [
+   0.06,
+   0.53,
+   0.72,
+   1.08,
+   1.88,
+   2.07,
+   2.26,
+   2.5,
+   2.78,
+   2.97
+  ],
+  "hash": "7b92c2684e",
+  "voice": "af_heart"
+ },
+ "s09KiteGoal": {
+  "seconds": 3.442,
+  "words": [
+   0.06,
+   0.25,
+   0.56,
+   0.79,
+   1.06,
+   1.28,
+   1.39,
+   2.19,
+   2.41,
+   2.55,
+   2.73,
+   2.87,
+   3.05
+  ],
+  "hash": "f8593fc12b",
+  "voice": "af_heart"
+ },
+ "s09PalmGoal": {
+  "seconds": 3.294,
+  "words": [
+   0.06,
+   0.29,
+   0.53,
+   0.96,
+   1.67,
+   1.87,
+   2.26,
+   2.47,
+   2.62,
+   2.87
+  ],
+  "hash": "8a971c521d",
+  "voice": "af_heart"
+ },
+ "s09TwinGoal": {
+  "seconds": 3.332,
+  "words": [
+   0.06,
+   0.24,
+   0.51,
+   0.69,
+   0.84,
+   1.02,
+   1.24,
+   1.95,
+   2.11,
+   2.34,
+   2.5,
+   2.63,
+   2.79
+  ],
+  "hash": "74e95c1667",
+  "voice": "af_heart"
+ },
+ "s17KiteLine": {
+  "seconds": 2.214,
+  "words": [
+   0.09,
+   0.45,
+   0.71,
+   1.07,
+   1.43,
+   1.64
+  ],
+  "hash": "dff8b38a3f",
+  "voice": "am_michael"
+ },
+ "s18TwinLine": {
+  "seconds": 3.582,
+  "words": [
+   0.06,
+   0.28,
+   0.81,
+   1.03,
+   2,
+   2.26,
+   2.44,
+   2.66,
+   2.93,
+   3.11
+  ],
+  "hash": "554d812da8",
+  "voice": "am_michael"
+ },
+ "traceNote": {
+  "seconds": 3.494,
+  "words": [
+   0.06,
+   0.43,
+   0.69,
+   1.06,
+   1.44,
+   1.93,
+   2.25,
+   2.56,
+   2.86,
+   3.06
+  ],
+  "hash": "37e142a073",
+  "voice": "af_heart"
+ },
+ "voAllOut": {
+  "seconds": 2.543,
+  "words": [
+   0.06,
+   0.28,
+   0.55,
+   0.78,
+   1.36,
+   1.59,
+   1.82,
+   2.06
+  ],
+  "hash": "bb066484ff",
+  "voice": "am_michael"
+ },
+ "voBrief": {
+  "seconds": 2.783,
+  "words": [
+   0.06,
+   0.38,
+   0.74,
+   0.96,
+   1.74,
+   2.02,
+   2.42
+  ],
+  "hash": "6d1c4a9643",
+  "voice": "af_heart"
+ },
+ "voBriefWho": {
+  "seconds": 5.779,
+  "words": [
+   0.06,
+   0.36,
+   0.54,
+   0.88,
+   1.02,
+   1.2,
+   2.14,
+   2.39,
+   2.81,
+   3.11,
+   3.22,
+   3.47,
+   3.63,
+   3.87,
+   4.5,
+   4.7,
+   4.91,
+   5.2,
+   5.49
+  ],
+  "hash": "c24a8d1b81",
+  "voice": "af_heart"
+ },
+ "voCanopies": {
+  "seconds": 2.825,
+  "words": [
+   0.11,
+   0.62,
+   0.92,
+   1.45,
+   1.79,
+   2.02,
+   2.25
+  ],
+  "hash": "6a32eb55d3",
+  "voice": "am_fenrir"
+ },
+ "voEmpty": {
+  "seconds": 3.093,
+  "words": [
+   0.06,
+   0.28,
+   0.64,
+   1.31,
+   1.67,
+   1.82,
+   2.06,
+   2.29,
+   2.48,
+   2.72
+  ],
+  "hash": "582dd1bd5b",
+  "voice": "af_heart"
+ },
+ "voFinaleThanks": {
+  "seconds": 2.383,
+  "words": [
+   0.07,
+   0.38,
+   0.59,
+   1.02,
+   1.22,
+   1.6,
+   1.75,
+   1.95
+  ],
+  "hash": "f1eb577e58",
+  "voice": "am_fenrir"
+ },
+ "voFireFirst": {
+  "seconds": 3.216,
+  "words": [
+   0.06,
+   0.37,
+   1.16,
+   1.35,
+   1.58,
+   1.73,
+   2.01,
+   2.16,
+   2.31,
+   2.5,
+   2.77
+  ],
+  "hash": "603f0f63a8",
+  "voice": "af_heart"
+ },
+ "voFlyIn": {
+  "seconds": 5.253,
+  "words": [
+   0.06,
+   0.86,
+   1.21,
+   1.43,
+   1.91,
+   2.19,
+   2.55,
+   3.04,
+   3.53,
+   4.01,
+   4.36,
+   4.64
+  ],
+  "hash": "594a6073fc",
+  "voice": "am_michael"
+ },
+ "voFlyReply": {
+  "seconds": 4.716,
+  "words": [
+   0.06,
+   0.45,
+   0.93,
+   1.22,
+   1.56,
+   1.9,
+   2.11,
+   2.39,
+   2.91,
+   3.18,
+   3.52,
+   3.92,
+   4.13
+  ],
+  "hash": "6d9837e237",
+  "voice": "af_heart"
+ },
+ "voGateLost": {
+  "seconds": 2.585,
+  "words": [
+   0.06,
+   0.29,
+   0.58,
+   0.87,
+   1.55,
+   1.68,
+   1.88,
+   2,
+   2.13
+  ],
+  "hash": "5ec75b9fb1",
+  "voice": "af_heart"
+ },
+ "voGo": {
+  "seconds": 1.741,
+  "words": [
+   0.09,
+   0.47,
+   0.85,
+   1.08,
+   1.32
+  ],
+  "hash": "8343fa047f",
+  "voice": "am_fenrir"
+ },
+ "voHome": {
+  "seconds": 2.289,
+  "words": [
+   0.06,
+   0.61,
+   0.88,
+   1.43,
+   1.89
+  ],
+  "hash": "fc489fe670",
+  "voice": "af_heart"
+ },
+ "voJump": {
+  "seconds": 2.022,
+  "words": [
+   0.07,
+   0.49,
+   0.81,
+   1.27,
+   1.47
+  ],
+  "hash": "fd412251cd",
+  "voice": "am_michael"
+ },
+ "voLastLeg": {
+  "seconds": 3.568,
+  "words": [
+   0.06,
+   0.58,
+   0.74,
+   0.94,
+   1.64,
+   1.92,
+   2.15,
+   2.43,
+   2.7,
+   2.98,
+   3.16
+  ],
+  "hash": "a491ce8e31",
+  "voice": "af_heart"
+ },
+ "voNextKite": {
+  "seconds": 3.198,
+  "words": [
+   0.06,
+   0.36,
+   0.71,
+   0.9,
+   1.65,
+   1.94,
+   2.34,
+   2.61
+  ],
+  "hash": "1dcc69e6e5",
+  "voice": "am_michael"
+ },
+ "voNextTwin": {
+  "seconds": 3.243,
+  "words": [
+   0.06,
+   0.42,
+   0.85,
+   1.09,
+   1.52,
+   1.9,
+   2.28,
+   2.66
+  ],
+  "hash": "b0a660bb30",
+  "voice": "am_michael"
+ },
+ "voOnMyWay": {
+  "seconds": 2.755,
+  "words": [
+   0.09,
+   0.4,
+   0.76,
+   1.1,
+   1.34,
+   1.78,
+   1.97,
+   2.15,
+   2.38
+  ],
+  "hash": "4bac99ecfc",
+  "voice": "af_heart"
+ },
+ "voPlanHow": {
+  "seconds": 3.006,
+  "words": [
+   0.06,
+   0.3,
+   0.5,
+   0.79,
+   0.94,
+   1.14,
+   1.78,
+   2.06,
+   2.29,
+   2.58
+  ],
+  "hash": "baa0f62dbb",
+  "voice": "af_heart"
+ },
+ "voRecap": {
+  "seconds": 4.028,
+  "words": [
+   0.06,
+   0.6,
+   0.78,
+   1.01,
+   1.49,
+   1.88,
+   2.11,
+   2.54,
+   2.88,
+   3.11,
+   3.34,
+   3.62
+  ],
+  "hash": "67f490d7a7",
+  "voice": "af_heart"
+ },
+ "voRising": {
+  "seconds": 2.043,
+  "words": [
+   0.06,
+   0.29,
+   0.71,
+   1.3,
+   1.55
+  ],
+  "hash": "209508f6a8",
+  "voice": "af_heart"
+ },
+ "voShort": {
+  "seconds": 2.315,
+  "words": [
+   0.06,
+   0.31,
+   0.86,
+   1.02,
+   1.23,
+   1.5,
+   1.74,
+   1.91
+  ],
+  "hash": "a633b1a40f",
+  "voice": "af_heart"
+ },
+ "voSlack": {
+  "seconds": 3.01,
+  "words": [
+   0.06,
+   0.3,
+   0.8,
+   1.2,
+   1.68,
+   2.17,
+   2.85,
+   2.85,
+   2.85,
+   2.86,
+   2.86
+  ],
+  "hash": "8304913e08",
+  "voice": "af_heart"
+ },
+ "voSurvey": {
+  "seconds": 4.045,
+  "words": [
+   0.06,
+   0.35,
+   0.73,
+   0.97,
+   1.2,
+   1.43,
+   2.16,
+   2.46,
+   2.66,
+   2.91,
+   3.12,
+   3.46,
+   3.62
+  ],
+  "hash": "2a86f67963",
+  "voice": "af_heart"
+ },
+ "voSurveyReady": {
+  "seconds": 2.339,
+  "words": [
+   0.06,
+   0.32,
+   0.54,
+   0.9,
+   1.46,
+   1.71,
+   1.91
+  ],
+  "hash": "80a4f76d37",
+  "voice": "af_heart"
+ },
+ "voTide": {
+  "seconds": 2.983,
+  "words": [
+   0.06,
+   0.28,
+   0.64,
+   1.01,
+   1.42,
+   1.63,
+   1.8,
+   2.06,
+   2.42
+  ],
+  "hash": "809d085574",
+  "voice": "am_fenrir"
+ },
+ "voTideLost": {
+  "seconds": 3.479,
+  "words": [
+   0.06,
+   0.27,
+   0.56,
+   0.77,
+   1.07,
+   1.37,
+   1.68,
+   2,
+   2.39,
+   2.64,
+   2.8,
+   3.01
+  ],
+  "hash": "e1774a3f80",
+  "voice": "af_heart"
+ }
+}

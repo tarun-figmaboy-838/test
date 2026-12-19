@@ -38,7 +38,7 @@ export interface Stage {
   titleView(): void;
   introSeq(): Seq;
   briefSeq(): Seq;
-  transitionSeq(index: number): Seq;
+  transitionSeq(index: number, lessonKey: string | null, replay?: boolean): Seq;
   finaleSeq(): Seq;
   /** Frame the chart: orthographic, north up, matching the chart's screen rectangle. */
   surveyView(rect: DOMRect | null, instant: boolean): Seq;

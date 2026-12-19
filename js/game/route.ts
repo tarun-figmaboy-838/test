@@ -85,7 +85,7 @@ export interface Route {
 export class RouteError extends Error {}
 
 const TOL = 1e-6;
-export const METRES_PER_UNIT = 10;
+export const METRES_PER_UNIT = 15; // wide channels: too far to swim between islands
 export const MIN_POST_SPACING_UNITS = 3; // 30 m between post centres
 
 function fail(id: string, msg: string): never {

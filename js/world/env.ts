@@ -255,6 +255,14 @@ export class Env {
     }
   }
 
+  /** Clear air for the aircraft and drone shots: the haze moves far out so the whole atoll reads crisply. */
+  setClearAir(on: boolean): void {
+    this.fog.near = on ? 2600 : 650;
+    this.fog.far = on ? 9000 : 2900;
+    // and no low puffs under the falling divers: only the clouds far out on the horizon stay
+    for (const c of this.clouds) c.group.visible = !on || Math.hypot(c.group.position.x, c.group.position.z) > 1100;
+  }
+
   /** A cloud deck with a break over the islands, for the aircraft shots. */
   setCloudLayer(on: boolean, altitude = 300): void {
     this.deckOn = on;

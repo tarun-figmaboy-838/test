@@ -43,6 +43,8 @@ export interface Checkpoint {
   lastEntry: number | null;
   /** Failure that led to a retry checkpoint (re-derived into a hint on restore). */
   failKind: 'short' | 'empty' | 'slack' | 'tideIsland' | 'tideBase' | null;
+  /** Who the tide reached first, for a tide retry (older saves lack it). */
+  failName?: string | null;
 }
 
 export interface Progress {
@@ -125,6 +127,7 @@ export function validCheckpoint(raw: unknown, routes: readonly Route[]): Checkpo
     collectedIds: collected as string[], elapsedActive: raw.elapsedActive, misses: raw.misses as number,
     revealedEdges: revealed as number[], untimed: raw.untimed, lastEntry: raw.lastEntry as number | null,
     failKind: raw.failKind as Checkpoint['failKind'],
+    failName: typeof raw.failName === 'string' && route.pickups.some((p) => p.name === raw.failName) ? raw.failName : null,
   };
 }
 

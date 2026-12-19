@@ -58,6 +58,27 @@ the first-pickup tide timeout, and the no-WebGL map view.
 | Intro steps sharing a timestamp ran out of order | The intro crashed | Steps are ordered by time, with a regression test |
 | Phone layouts | Captions squeezed to one word per line; the HUD title overlapped the timer (390×844, 667×375); the keypad's Load button was cut off | Responsive CSS for portrait and short landscape; the layout test now checks every HUD pill |
 
+## Game-logic review: bugs fixed
+
+A read-only review of `js/game` against the spec reproduced these with the real controller; each now has a test in
+`tests/unit/regressions.test.ts`.
+
+- **Brief soft-lock after pausing.** The brief's hand-off fired on a wall-clock timer and was dropped while paused,
+  leaving S06 with no way forward. The timer now counts only unpaused, visible time.
+- **Home → Continue (or a reload) rewound the tide.** The checkpoint kept the time only as of the last landing, so
+  leaving and continuing gave fresh time over and over. The time spent is now saved on Home, tab hide and page hide.
+- **Tide retry named the wrong diver after a reload** (always the first pickup). The checkpoint now keeps the name.
+- **Replays from the recap said "X is clear. Next drop…".** Replays keep only the lesson line.
+- **The level-3 hint gave the answer** for an edge that simply matches another (`? = 5`). It now names the edge
+  (`? = Edge 1`), and the solved card shows `Edge 1 = 5`.
+- **Try again stayed untimed for good** after "Practice without a timer". Try again is fresh timed play again, and
+  the retry card always offers the untimed option.
+- **The keypad worked during the planning panel's slide-in**; it now waits for the panel, like Fire.
+- **Continue before finishing practice skipped it**; it now returns to practice.
+
+Reviewed and left as they are: an empty reel counts as a miss (it is a short line); the "that's one side" hint
+follows the spec's wording; the recap shows best stars per mission.
+
 ## Size
 
 Production build, from `docs/qa/size-report.json`:
@@ -88,10 +109,23 @@ Gameplay held a steady 60 fps. The intro has one or two single-frame hitches, mo
 shows new scenery (the cabin, then the canopy reveal) and its shaders compile. A faster GPU hides this; a phone GPU will
 not, and it was not measured.
 
+## Deliberate changes from the spec
+
+- **Cinematic timing.** The spec gives S03 3.2 s, S04 4.6 s and S05 3.2 s. Players could not follow shots that short,
+  so every cinematic now runs on a shot timeline (`js/game/beats.ts`): each shot keeps its authored motion but lasts
+  at least a readable minimum and long enough for the lines spoken in it. The intro is about 50 s (Skip is always
+  there); brief, transitions and finale are stretched the same way.
+- **Voice-over.** 79 lines recorded locally with Kokoro-82M (`tools/vo/`), no online service. Every line's length and
+  word times come from its recording, so captions light up word by word with the voice and a line never runs over
+  the next. Lines are spoken on every screen: radio calls, brief, practice steps, survey, plan, first shot, relays,
+  each diver's own line on clipping in, misses and hints, tide losses, home, transitions, finale and recap.
+- **Less text on screen.** The fail card keeps the headline and the hint (the voice says what happened and that
+  everyone is safe); the tide card drops its kicker and safe line; the relay toast is gone (the caption says it).
+
 ## Not verified
 
 - Physical phones and tablets, and real touch hardware.
 - Low-end GPUs: frame times come from an Apple M5 only.
 - Screen readers beyond the ARIA roles and live regions the tests read.
-- Audio quality by ear: sound effects are synthesised, and there are no voice-over clips.
+- Audio quality by ear: sound effects are synthesised, and the Kokoro voice-over has not been listened to by a person.
 - The crew sprites have a faint 1–2 px pale fringe on a few front and back frames, visible only up close.

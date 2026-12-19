@@ -3,11 +3,11 @@
 
 import type { Failure, GameEvent, GameState } from '../game/controller';
 import type { Route } from '../game/route';
-import { relationText, sumText, type Teaching } from '../game/teaching';
+import { relationText, relationWorking, sumText, type Teaching } from '../game/teaching';
 import { formatClock } from '../game/tide';
 import { Chart } from './chart';
 import { clear, h, icon, onAction, s, Scope, setText } from './dom';
-import { enter, slideIn } from './motion';
+import { enter, gsap, isReduced, slideIn } from './motion';
 
 export type DeskMode = 'survey' | 'plan' | 'fail' | 'retry' | 'success' | 'inspect' | 'map' | 'brief';
 
@@ -20,6 +20,8 @@ export interface DeskActions {
 }
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
+/** "Edge 3", for relations that name an edge instead of its length. */
+const edgeName = (n: number): string => T('edgeName', { n });
 
 export function postLabel(route: Route, vertex: number): string {
   const p = route.posts[vertex];
@@ -187,11 +189,11 @@ export class Desk {
         card = this.planCard(st);
         break;
       case 'fail':
-        this.head('planQuestion', t.goalKey);
+        this.head('planQuestion', null);
         card = this.failCard(r, st.failure as Failure);
         break;
       case 'retry':
-        this.head('planQuestion', t.goalKey);
+        this.head('planQuestion', null);
         card = this.retryCard(r, t, st);
         break;
       case 'success':
@@ -210,6 +212,11 @@ export class Desk {
     this.side.appendChild(card);
     const tw = slideIn(card, { onComplete: () => { if (mode === 'plan') this.actions.settled(); } });
     this.panelScope.add(() => tw.kill());
+    // a miss lands with a comic shake of the card (transform only)
+    if (mode === 'fail' && !isReduced()) {
+      const shake = gsap.to(card, { keyframes: { x: [0, -12, 10, -7, 5, -2, 0] }, duration: 0.5, ease: 'power2.out', delay: 0.15 });
+      this.panelScope.add(() => shake.kill());
+    }
     const first = card.querySelector<HTMLElement>('[data-autofocus]');
     if (first) requestAnimationFrame(() => { if (this.mode === mode) first.focus({ preventScroll: true }); });
   }
@@ -247,7 +254,7 @@ export class Desk {
     key(T('btnErase'), { type: 'ERASE' }, 'key--word');
     this.loadBtn = this.btn('btnLoad', 'btn--primary btn--big', 'load', () => this.actions.dispatch({ type: 'LOAD' }));
     const card = h('div', { class: 'card' },
-      h('p', { class: 'h2', id: 'units-label', text: T('ropeUnits') }), this.entryEl, keys, h('span', { class: 'side__grow' }), this.loadBtn,
+      h('p', { class: 'sr-only', id: 'units-label', text: T('ropeUnits') }), this.entryEl, keys, h('span', { class: 'side__grow' }), this.loadBtn,
       st.lastEntry ? h('p', { class: 'last-try num', text: T('lastRope', { n: st.lastEntry }) }) : null);
     this.updateEntry(st.entered);
     return card;
@@ -278,8 +285,8 @@ export class Desk {
     else if (f.kind === 'slack' && shot) { headline = shot.excess === 1 ? T('extraOne') : T('extraMany', { n: shot.excess }); body = T('slackBody'); }
     else if (f.kind === 'empty' && shot) { body = T('emptyBody', { post: target }); }
     return h('div', { class: 'card', 'data-testid': 'fail-card', role: 'alert' },
-      h('p', { class: 'kicker kicker--warn', text: T('failKicker') }), h('p', { class: 'h1', text: headline }),
-      h('p', { class: 'body', text: body }), h('p', { class: 'body', text: T('failSafe') }), h('hr', { class: 'rule' }),
+      h('p', { class: 'h1', text: headline }),
+      f.kind === 'empty' ? h('p', { class: 'body', text: body }) : null, h('hr', { class: 'rule' }),
       f.diagnosis ? h('p', { class: 'hint-title', 'data-testid': 'hint', text: T(f.diagnosis.hintKey) }) : null,
       h('span', { class: 'side__grow' }),
       this.btn('btnNextStep', 'btn--primary btn--big', 'ack', () => this.actions.dispatch({ type: 'ACK' }), true));
@@ -289,9 +296,7 @@ export class Desk {
     const f = st.failure;
     const kids: (HTMLElement | null)[] = [];
     if (!f || f.kind === 'tideIsland' || f.kind === 'tideBase') {
-      kids.push(h('p', { class: 'kicker kicker--warn', text: T('tidePaused') }));
       kids.push(h('p', { class: 'h1', 'data-testid': 'tide-title', text: f?.kind === 'tideBase' ? T('gateClosed') : T('tideReached', { name: f?.name ?? '' }) }));
-      if (f?.kind === 'tideIsland' && f.name) kids.push(h('p', { class: 'body', text: T('tideSafe', { name: f.name }) }));
       kids.push(h('p', { class: 'body', text: T('tideBody') }));
     } else {
       kids.push(h('p', { class: 'kicker', text: `${T('hintKicker')} / ${r.name}` }));
@@ -299,7 +304,7 @@ export class Desk {
         kids.push(h('p', { class: 'h2', text: T(t.ladderTitleKey) }));
         for (const rel of t.relations) {
           kids.push(h('p', { class: 'ladder-label', text: T(rel.labelKey) }));
-          kids.push(h('p', { class: 'eq num', 'data-testid': 'relation', text: relationText(r, rel) }));
+          kids.push(h('p', { class: 'eq num', 'data-testid': 'relation', text: relationText(r, rel, edgeName) }));
         }
         kids.push(h('hr', { class: 'rule' }));
         kids.push(h('p', { class: 'ladder-label', text: T('ladderSum', { n: r.edges.length }) }));
@@ -312,7 +317,7 @@ export class Desk {
     kids.push(h('span', { class: 'side__grow' }));
     kids.push(h('div', { class: 'actions' },
       this.btn('btnTryAgain', 'btn--primary btn--big', 'try-again', () => this.actions.dispatch({ type: 'RETRY' }), true),
-      st.untimed || st.settings.relaxedTide ? null : this.btn('btnUntimed', 'btn--ghost', 'untimed', () => this.actions.dispatch({ type: 'RETRY_UNTIMED' }))));
+      st.settings.relaxedTide ? null : this.btn('btnUntimed', 'btn--ghost', 'untimed', () => this.actions.dispatch({ type: 'RETRY_UNTIMED' }))));
     return h('div', { class: 'card', 'data-testid': 'retry-card' }, ...kids);
   }
 
@@ -328,7 +333,7 @@ export class Desk {
       h('p', { class: 'ladder-label', text: T('successMissing') }),
       ...missing.map((e) => {
         const rr = rel(e.number);
-        const working = rr ? relationText(r, rr).replace('?', String(e.length)) : String(e.length);
+        const working = rr ? relationWorking(r, rr, e.length, edgeName) : String(e.length);
         return h('p', { class: 'eq eq--small num' }, h('span', { text: `${T('edgeName', { n: e.number })}: ` }), h('span', { text: working }));
       }),
       h('span', { class: 'side__grow' }),

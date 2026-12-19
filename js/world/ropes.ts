@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { cablePoint } from './layout';
 
-const ROPE_R = 0.06;
+const ROPE_R = 0.035; // a 7 cm rescue line: reads as rope, not pipe, and still shows in wide shots
 const SEG = 64;
 const RAD = 6;
 
@@ -74,7 +74,7 @@ export interface Span {
 
 export class Ropes {
   readonly group = new THREE.Group();
-  private ropeMat = new THREE.MeshStandardMaterial({ color: 0xf5c518, roughness: 0.55, metalness: 0.05 });
+  private ropeMat = new THREE.MeshStandardMaterial({ color: 0xe8b923, roughness: 0.8, metalness: 0 });
   private goldMat = new THREE.MeshStandardMaterial({ color: 0xffbf47, emissive: 0xffa21a, emissiveIntensity: 0.9, roughness: 0.4 });
   private hookMat = new THREE.MeshStandardMaterial({ color: 0x9aa4ab, roughness: 0.35, metalness: 0.85 });
   private pinned: DynTube[] = [];
